@@ -17,6 +17,7 @@
   --punk: "Archivo", "Inter Tight", sans-serif;
   --gutter: clamp(16px, 3.2vw, 48px);
   --bg:#FFFFFF; --ink:#0B0B0B; --muted:#787878; --line:rgba(11,11,11,.14);
+  --lime:#D4FF3A;   /* the one colour: only ever the square, or a small accent on black */
   --radius:0px;
 }
 *{ box-sizing:border-box; margin:0; padding:0; }
@@ -25,7 +26,7 @@ body{ background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-f
 img{ display:block; max-width:100%; }
 a{ color:inherit; text-decoration:none; }
 button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
-::selection{ background:var(--ink); color:var(--bg); }
+::selection{ background:var(--lime); color:#0B0B0B; }
 
 /* Small labels: Archivo, wide and uppercase (replaces the old monospace) */
 .mono{ font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:500; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
@@ -36,7 +37,11 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 /* ───────────── Nav ───────────── */
 .nav{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px var(--gutter); background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); }
 .nav .brand{ white-space:nowrap; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:17px; letter-spacing:-.02em; text-transform:uppercase; }
-.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:currentColor; margin-left:2px; }
+.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:var(--lime); border:1.5px solid #0B0B0B; margin-left:-.005em; }
+/* The logo: the square arrives turned and loose, then snaps onto the foot of the L */
+@keyframes brand-snap{ 0%{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; } 25%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+.nav .brand i{ animation: brand-snap 1100ms var(--ease-in-out) 450ms both; }
+@media (prefers-reduced-motion: reduce){ .nav .brand i{ animation:none; } }
 .nav .links{ display:flex; gap:clamp(14px,1.8vw,26px); }
 .nav .right{ display:flex; align-items:center; gap:clamp(12px,1.6vw,22px); }
 .navlink{ font-size:14px; position:relative; }
@@ -80,7 +85,12 @@ html.menu-open .mnav .foot{ opacity:1; }
 .lang button{ width:26px; text-align:center; color:var(--muted); transition: color 200ms ease; }
 .lang button[aria-pressed="true"]{ color:var(--ink); }
 .lang .slash{ width:10px; text-align:center; color:var(--line); }
-.lang i{ position:absolute; left:6px; bottom:0; width:14px; height:1.5px; background:var(--ink); transition: transform 260ms var(--ease-out); }
+.lang{ isolation:isolate; }
+/* the chosen language sits on a lime block that slides between PT and EN */
+.lang i{ position:absolute; z-index:-1; left:0; top:-5px; bottom:-1px; width:26px; background:var(--lime); transition: transform 300ms var(--ease-out); }
+.lang button[aria-pressed="true"]{ color:#0B0B0B !important; }
+.nav.lime .lang i{ background:#0B0B0B; }
+.nav.lime .lang button[aria-pressed="true"]{ color:var(--lime) !important; }
 .lang[data-lang="en"] i{ transform:translateX(36px); }
 @media (hover:hover) and (pointer:fine){ .lang button:hover{ color:var(--ink); } }
 
@@ -158,8 +168,9 @@ html.menu-open .mnav .foot{ opacity:1; }
    Hover only on real pointers. Everything moves with transform/opacity, under 400ms, strong ease-out. */
 @media (hover:hover) and (pointer:fine){
   /* Brand: the square turns into a diamond */
-  .nav .brand i{ transition: transform 400ms var(--ease-out); }
-  .nav .brand:hover i{ transform:rotate(45deg) scale(.85); }
+  /* Hover: the square lifts off, turned, and snaps back onto the L when you leave */
+  .nav .brand i{ transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+  .nav .brand:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; }
 
   /* Buttons: the opposite colour sweeps up from the bottom edge */
   .btn{ position:relative; isolation:isolate; overflow:hidden; }
@@ -216,6 +227,25 @@ html.menu-open .mnav .foot{ opacity:1; }
 /* Cursor label over the case covers: follows the pointer with a little lag */
 .cur{ position:fixed; left:0; top:0; z-index:60; pointer-events:none; display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; background:#0B0B0B; color:#F4F4F2; font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:600; font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; opacity:0; scale:.6; transition: opacity 200ms ease, scale 260ms var(--ease-out); }
 .cur.on{ opacity:1; scale:1; }
+.cur::before{ content:""; width:6px; height:6px; background:var(--lime); flex-shrink:0; }
+/* ── Lime, round 2 ── the square is the brand's full stop; lime elsewhere only as feedback or on black */
+.sq{ display:inline-block; width:.26em; height:.26em; background:var(--lime); border:max(1.5px,.04em) solid #0B0B0B; margin-left:.12em; vertical-align:baseline; }
+[data-rv] .sq{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; }
+[data-rv].in .sq{ transform:none; opacity:1; transition: transform 1000ms var(--ease-in-out) 450ms, opacity 300ms ease 450ms; }
+@media (prefers-reduced-motion: reduce){ [data-rv] .sq{ transform:none; opacity:1; } }
+.s-foot-logo{ display:inline-flex; align-items:baseline; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:26px; line-height:1; letter-spacing:-.02em; text-transform:uppercase; }
+.s-foot-logo i{ display:inline-block; width:.3em; height:.3em; background:var(--lime); margin-left:-.005em; transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+@media (hover:hover) and (pointer:fine){ .s-foot-logo:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; } }
+.btn[data-done]{ background:var(--lime); color:#0B0B0B; border-color:#0B0B0B; }
+.mnav a.big small{ color:var(--lime); }
+.s-job[data-open] .s-plus{ color:var(--lime); }
+.nav.dark .navlink::after, html.menu-open .nav .navlink::after, .nav.dark .lang i, html.menu-open .nav .lang i{ background:var(--lime); }
+@media (hover:hover) and (pointer:fine){
+  .btn.solid::before{ background:var(--lime); }
+  .btn.solid:hover{ color:#0B0B0B; }
+  .s-foot-row nav a::after{ background:var(--lime); }
+}
+
 .cur-a{ display:inline-block; transition: transform 300ms var(--ease-out); }
 .cur.on .cur-a{ transform:rotate(0deg); }
 @media (hover:none), (pointer:coarse), (prefers-reduced-motion: reduce){ .cur{ display:none; } .mo-img{ cursor:pointer; } }
@@ -453,49 +483,49 @@ html.menu-open .mnav .foot{ opacity:1; }
 </section>
 
 <section class="c-index">
-  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="Six fronts, &lt;em&gt;one product.&lt;/em&gt;">Seis frentes, <em>um produto.</em></h2></div>
+  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="Six fronts, &lt;em&gt;one product&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Seis frentes, <em>um produto<i class="sq"></i></em></h2></div>
   <p class="s-lede" data-rv style="--d:80ms" data-en="Each front shows the result, the problem, the decision and the screens that prove the change.">Cada frente mostra o resultado, o problema, a decisão e as telas que provam a mudança.</p></div>
   <nav class="c-idx"><a class="c-idx-row" href="#f1" data-scroll data-rv style="--d:0ms"><span class="mono muted">01</span><span class="nm" data-en="Discovery">Descoberta</span><span class="ttl" data-en="Categories existed. They just didn&#x27;t help anyone &lt;em&gt;find anything.&lt;/em&gt;">Categorias existiam. Só não ajudavam a <em>encontrar nada.</em></span><b>−29%</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f2" data-scroll data-rv style="--d:50ms"><span class="mono muted">02</span><span class="nm" data-en="Product page">Página de produto</span><span class="ttl" data-en="“Here&#x27;s the file” wasn&#x27;t support, it was &lt;em&gt;just delivery.&lt;/em&gt;">“Aqui está o arquivo” não era suporte, era <em>só entrega.</em></span><b>+34%</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f3" data-scroll data-rv style="--d:100ms"><span class="mono muted">03</span><span class="nm" data-en="Profile &amp; feedback">Perfil e feedback</span><span class="ttl" data-en="Downloads aren&#x27;t the metric that matters. It&#x27;s &lt;em&gt;what comes after.&lt;/em&gt;">Download não é a métrica que importa. É <em>o que vem depois.</em></span><b>Best Seller</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f4" data-scroll data-rv style="--d:150ms"><span class="mono muted">04</span><span class="nm" data-en="Community">Comunidade</span><span class="ttl" data-en="The feedback existed. It was too scattered to &lt;em&gt;become product.&lt;/em&gt;">O feedback existia. Estava espalhado demais para <em>virar produto.</em></span><b>6+</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f5" data-scroll data-rv style="--d:200ms"><span class="mono muted">05</span><span class="nm" data-en="Home + Explore">Home + Explore</span><span class="ttl" data-en="When our own solution &lt;em&gt;had to change.&lt;/em&gt;">Quando a nossa própria solução <em>precisou mudar.</em></span><b>2 → 1</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f6" data-scroll data-rv style="--d:250ms"><span class="mono muted">06</span><span class="nm" data-en="Engagement">Engajamento</span><span class="ttl" data-en="When promoting more started &lt;em&gt;delivering less.&lt;/em&gt;">Quando promover mais começou a <em>entregar menos.</em></span><b>+26%</b><span class="go" aria-hidden="true">↓</span></a></nav>
 </section>
 
 <section class="c-ch" id="f1">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 01 / 06</span><span data-en="Discovery">Descoberta</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Categories existed. They just didn&#x27;t help anyone &lt;em&gt;find anything.&lt;/em&gt;">Categorias existiam. Só não ajudavam a <em>encontrar nada.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Categories existed. They just didn&#x27;t help anyone &lt;em&gt;find anything&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Categorias existiam. Só não ajudavam a <em>encontrar nada<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>−29%</b><p data-en="less time to click with six cards per row (2m14s → 1m35s) in the first 4 weeks. The six-per-row version shipped.">menos tempo até o clique com seis cards por linha (2m14s → 1m35s), nas primeiras 4 semanas. A versão com seis foi adotada.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="The home had categories but no search, filters or hierarchy. They were visual shortcuts, not a discovery tool.">A home tinha categorias, mas nenhuma busca, filtro ou hierarquia. Eram atalhos visuais, não uma ferramenta de descoberta.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="I designed Explore, with search, filters (printer, difficulty, print time) and categories by intent. Leadership wanted fewer models per row; I argued for more density and proposed settling it with an A/B test.">Criei o Explore, com busca, filtros (impressora, dificuldade, tempo de impressão) e categorias por intenção de uso. A direção queria menos modelos por linha; eu defendi mais densidade e propus decidir com um teste A/B.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Version A · 4 per row">Versão A · 4 por linha</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/08.jpg" alt="Versão A · 4 por linha" loading="lazy"></button><p class="c-shot-cap" data-en="Leadership&#x27;s proposal: bigger cards, fewer models visible.">Proposta da direção: cards maiores, menos modelos visíveis.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Version B · 6 per row">Versão B · 6 por linha</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/09.jpg" alt="Versão B · 6 por linha" loading="lazy"></button><p class="c-shot-cap" data-en="My hypothesis: more density, less scrolling. It won the test.">Minha hipótese: mais densidade, menos rolagem. Venceu o teste.</p></figure></div>
 </section>
 <section class="c-ch" id="f2">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 02 / 06</span><span data-en="Product page">Página de produto</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="“Here&#x27;s the file” wasn&#x27;t support, it was &lt;em&gt;just delivery.&lt;/em&gt;">“Aqui está o arquivo” não era suporte, era <em>só entrega.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="“Here&#x27;s the file” wasn&#x27;t support, it was &lt;em&gt;just delivery&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">“Aqui está o arquivo” não era suporte, era <em>só entrega<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>+34%</b><p data-en="conversion in the first 3 months after the new page shipped.">de conversão nos primeiros 3 meses após o lançamento da nova página.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="The page handed over the file, but didn&#x27;t help people choose, print, or learn from those who had already printed it.">A página entregava o arquivo, mas não ajudava a escolher, imprimir ou aprender com quem já tinha impresso.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="I turned the download into a printing hub: practical specs, one-click send to the slicer (Bambu Studio, Orca, Prusa), slicing and assembly videos, community prints and remix suggestions.">Transformei o download em um hub de impressão: especificações práticas, envio direto ao slicer (Bambu Studio, Orca, Prusa), vídeos de como fatiar e montar, impressões da comunidade e sugestões de remix.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Before">Antes</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/12.jpg" alt="Antes" loading="lazy"></button><p class="c-shot-cap" data-en="Image, description and settings. Nothing else.">Imagem, descrição e configurações. Nada além disso.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="After">Depois</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/13.jpg" alt="Depois" loading="lazy"></button><p class="c-shot-cap" data-en="Full specs and everything needed to assemble.">Especificações completas e tudo o que é preciso para montar.</p></figure></div>
 </section>
 <section class="c-ch" id="f3">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 03 / 06</span><span data-en="Profile &amp; feedback">Perfil e feedback</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Downloads aren&#x27;t the metric that matters. It&#x27;s &lt;em&gt;what comes after.&lt;/em&gt;">Download não é a métrica que importa. É <em>o que vem depois.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Downloads aren&#x27;t the metric that matters. It&#x27;s &lt;em&gt;what comes after&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Download não é a métrica que importa. É <em>o que vem depois<i class="sq"></i></em></h2>
 <div class="c-res word" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>Best Seller</b><p data-en="Per-model feedback now feeds the curation of this category: a real sales signal, not just downloads.">O feedback por modelo passou a alimentar a curadoria dessa categoria: sinal de venda real, não só de download.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="Downloads didn&#x27;t show which models actually sold for people who print and resell.">Downloads não mostravam quais modelos geravam venda de verdade para quem imprime e revende.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="I designed a rating and feedback system for every downloaded model, inside a profile that brings collections, downloads and community together.">Criei um sistema de nota e feedback por modelo baixado, dentro de um perfil que reúne coleções, downloads e comunidade.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Before">Antes</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/16.jpg" alt="Antes" loading="lazy"></button><p class="c-shot-cap" data-en="Empty profile: no history, no data.">Perfil vazio: sem histórico, sem dado.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="After">Depois</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/18.jpg" alt="Depois" loading="lazy"></button><p class="c-shot-cap" data-en="Every download with a rating and feedback status.">Cada download com nota e status de feedback.</p></figure></div>
 </section>
 <section class="c-ch" id="f4">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 04 / 06</span><span data-en="Community">Comunidade</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The feedback existed. It was too scattered to &lt;em&gt;become product.&lt;/em&gt;">O feedback existia. Estava espalhado demais para <em>virar produto.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The feedback existed. It was too scattered to &lt;em&gt;become product&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">O feedback existia. Estava espalhado demais para <em>virar produto<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>6+</b><p data-en="community-originated drops in under a year, about one a month.">drops originados pela comunidade em menos de um ano, cerca de um por mês.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="Community ideas arrived through many channels, with no funnel and no priority.">Ideias da comunidade chegavam por vários canais, sem funil nem prioridade.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="I consolidated it into one flow: the community submits ideas by category and votes. The most voted ones join the drop queue.">Consolidei tudo em um fluxo único: a comunidade envia ideias por categoria e vota. As mais votadas entram na fila de drops.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Step 1 · Submit">Passo 1 · Enviar</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/19.jpg" alt="Passo 1 · Enviar" loading="lazy"></button><p class="c-shot-cap" data-en="Every platform category takes suggestions.">Cada categoria da plataforma recebe sugestões.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Step 2 · Vote">Passo 2 · Votar</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/20.jpg" alt="Passo 2 · Votar" loading="lazy"></button><p class="c-shot-cap" data-en="The most voted ideas become drops in the following months.">As ideias mais votadas viram drop nos meses seguintes.</p></figure></div>
 </section>
 <section class="c-ch" id="f5">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 05 / 06</span><span data-en="Home + Explore">Home + Explore</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="When our own solution &lt;em&gt;had to change.&lt;/em&gt;">Quando a nossa própria solução <em>precisou mudar.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="When our own solution &lt;em&gt;had to change&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Quando a nossa própria solução <em>precisou mudar<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>2 → 1</b><p data-en="discovery paths. A decision backed by Amplitude and Microsoft Clarity data, without an isolated test.">caminhos de descoberta. Decisão apoiada em dados do Amplitude e do Microsoft Clarity, sem teste isolado.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="Home and Explore became two separate paths. Search and filters lived in an area not everyone found.">Home e Explore viraram dois caminhos. A busca e os filtros ficavam numa área que nem todo mundo encontrava.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="I merged both into one page, opened it with Top downloads and added goal-based navigation (local sales, marketplaces, full catalog). I simplified, even though it meant revisiting something I had built.">Unifiquei as duas numa página só, abri com Top downloads e criei uma navegação por objetivo (venda local, marketplaces, catálogo). Simplifiquei, mesmo revendo algo que eu mesmo tinha construído.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Before">Antes</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/21.jpg" alt="Antes" loading="lazy"></button><p class="c-shot-cap" data-en="Banners on top and shelves: the curation, but not the library.">Banners no topo e prateleiras: a curadoria, mas não a biblioteca.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="After">Depois</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/23.jpg" alt="Depois" loading="lazy"></button><p class="c-shot-cap" data-en="Top downloads opens the page; the full library follows right below.">Top downloads abre a página; a biblioteca completa vem logo abaixo.</p></figure></div>
 </section>
 <section class="c-ch" id="f6">
 <div class="c-ch-top mono"><span><span data-en="Front">Frente</span> 06 / 06</span><span data-en="Engagement">Engajamento</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="When promoting more started &lt;em&gt;delivering less.&lt;/em&gt;">Quando promover mais começou a <em>entregar menos.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="When promoting more started &lt;em&gt;delivering less&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Quando promover mais começou a <em>entregar menos<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Result">Resultado</span></span><b>+26%</b><p data-en="interactions with new releases in the A/B test, and +12% overall engagement in the following three weeks.">de interações com novos lançamentos no teste A/B, e +12% de engajamento geral nas três semanas seguintes.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Problem">Problema</dt><dd data-en="Banners for lives, YouTube and lead capture took the top slots. People coming back to discover models saw ads before content.">Banners de lives, YouTube e captura ocupavam as primeiras posições. Quem voltava para descobrir modelos via propaganda antes do conteúdo.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Decision">Decisão</dt><dd data-en="On my own initiative I tested a rule: slot 0 belongs to model discovery, with one marketing banner for every three releases.">Por iniciativa própria, testei uma regra: a posição 0 fica com a descoberta de modelos, e entra um banner de marketing a cada três lançamentos.</dd></div></dl>
 <div class="c-shots one"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Monthly engagement · Amplitude">Engajamento mensal · Amplitude</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/stlflix/25.jpg" alt="Engajamento mensal · Amplitude" loading="lazy"></button><p class="c-shot-cap" data-en="September closed at 68.16%, +5.80 p.p. over August and still below target. Not all monthly variation comes from the banners; the A/B test is the most direct evidence.">Setembro fechou em 68,16%, +5,80 p.p. sobre agosto e ainda abaixo da meta. Nem toda a variação mensal vem dos banners; o teste A/B é a evidência mais direta.</p></figure></div>
@@ -516,10 +546,10 @@ html.menu-open .mnav .foot{ opacity:1; }
 
 <section class="s-sec s-contact" id="contato">
   <span class="s-kicker mono muted" data-en="Contact">Contato</span>
-  <h2 class="s-mega" data-rv data-en="Let's <em>talk.</em>">Vamos <em>conversar.</em></h2>
+  <h2 class="s-mega" data-rv data-en="Let's <em>talk<i class="sq"></i></em>">Vamos <em>conversar<i class="sq"></i></em></h2>
   <div class="s-channels" id="channels"></div>
 </section>
-<footer class="s-foot"><div class="s-foot-row"><span>Michel Angelo</span>
+<footer class="s-foot"><div class="s-foot-row"><a class="s-foot-logo" href="index.html" aria-label="MICHEL, início">MICHEL<i aria-hidden="true"></i></a>
   <nav class="mono"><a href="https://www.linkedin.com/in/stsangelo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/dangelomichel" target="_blank" rel="noopener">Behance</a><a href="https://wa.me/5511970926936" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:stsangelodesign@gmail.com">Email</a></nav>
   <span class="mono muted">© 2026 · Minas Gerais</span></div></footer>
 </main>
@@ -723,9 +753,12 @@ addEventListener('resize', () => { if (!toneRaf) toneRaf = requestAnimationFrame
 
 // Menu sheet: built from the nav's own links each time it opens, so it follows the language
 const mnav = document.createElement('div'); mnav.className = 'mnav'; mnav.setAttribute('aria-hidden', 'true');
-document.body.appendChild(mnav);
+// lives inside #stage, the same layer as the nav, so it opens under the bar and the close button stays on top
+const menuHost = () => document.getElementById('stage') || document.body;
+menuHost().appendChild(mnav);
 function setMenu(open){
   const btn = document.querySelector('[data-menu]');
+  if (mnav.parentElement !== menuHost()) menuHost().appendChild(mnav);   // a re-render may have replaced it
   if (open){
     const links = [...document.querySelectorAll('.nav .links a')];
     const social = [...document.querySelectorAll('.nav .social')];

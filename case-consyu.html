@@ -17,6 +17,7 @@
   --punk: "Archivo", "Inter Tight", sans-serif;
   --gutter: clamp(16px, 3.2vw, 48px);
   --bg:#FFFFFF; --ink:#0B0B0B; --muted:#787878; --line:rgba(11,11,11,.14);
+  --lime:#D4FF3A;   /* the one colour: only ever the square, or a small accent on black */
   --radius:0px;
 }
 *{ box-sizing:border-box; margin:0; padding:0; }
@@ -25,7 +26,7 @@ body{ background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-f
 img{ display:block; max-width:100%; }
 a{ color:inherit; text-decoration:none; }
 button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
-::selection{ background:var(--ink); color:var(--bg); }
+::selection{ background:var(--lime); color:#0B0B0B; }
 
 /* Small labels: Archivo, wide and uppercase (replaces the old monospace) */
 .mono{ font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:500; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
@@ -36,7 +37,11 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 /* ───────────── Nav ───────────── */
 .nav{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px var(--gutter); background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); }
 .nav .brand{ white-space:nowrap; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:17px; letter-spacing:-.02em; text-transform:uppercase; }
-.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:currentColor; margin-left:2px; }
+.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:var(--lime); border:1.5px solid #0B0B0B; margin-left:-.005em; }
+/* The logo: the square arrives turned and loose, then snaps onto the foot of the L */
+@keyframes brand-snap{ 0%{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; } 25%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+.nav .brand i{ animation: brand-snap 1100ms var(--ease-in-out) 450ms both; }
+@media (prefers-reduced-motion: reduce){ .nav .brand i{ animation:none; } }
 .nav .links{ display:flex; gap:clamp(14px,1.8vw,26px); }
 .nav .right{ display:flex; align-items:center; gap:clamp(12px,1.6vw,22px); }
 .navlink{ font-size:14px; position:relative; }
@@ -80,7 +85,12 @@ html.menu-open .mnav .foot{ opacity:1; }
 .lang button{ width:26px; text-align:center; color:var(--muted); transition: color 200ms ease; }
 .lang button[aria-pressed="true"]{ color:var(--ink); }
 .lang .slash{ width:10px; text-align:center; color:var(--line); }
-.lang i{ position:absolute; left:6px; bottom:0; width:14px; height:1.5px; background:var(--ink); transition: transform 260ms var(--ease-out); }
+.lang{ isolation:isolate; }
+/* the chosen language sits on a lime block that slides between PT and EN */
+.lang i{ position:absolute; z-index:-1; left:0; top:-5px; bottom:-1px; width:26px; background:var(--lime); transition: transform 300ms var(--ease-out); }
+.lang button[aria-pressed="true"]{ color:#0B0B0B !important; }
+.nav.lime .lang i{ background:#0B0B0B; }
+.nav.lime .lang button[aria-pressed="true"]{ color:var(--lime) !important; }
 .lang[data-lang="en"] i{ transform:translateX(36px); }
 @media (hover:hover) and (pointer:fine){ .lang button:hover{ color:var(--ink); } }
 
@@ -158,8 +168,9 @@ html.menu-open .mnav .foot{ opacity:1; }
    Hover only on real pointers. Everything moves with transform/opacity, under 400ms, strong ease-out. */
 @media (hover:hover) and (pointer:fine){
   /* Brand: the square turns into a diamond */
-  .nav .brand i{ transition: transform 400ms var(--ease-out); }
-  .nav .brand:hover i{ transform:rotate(45deg) scale(.85); }
+  /* Hover: the square lifts off, turned, and snaps back onto the L when you leave */
+  .nav .brand i{ transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+  .nav .brand:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; }
 
   /* Buttons: the opposite colour sweeps up from the bottom edge */
   .btn{ position:relative; isolation:isolate; overflow:hidden; }
@@ -216,6 +227,25 @@ html.menu-open .mnav .foot{ opacity:1; }
 /* Cursor label over the case covers: follows the pointer with a little lag */
 .cur{ position:fixed; left:0; top:0; z-index:60; pointer-events:none; display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; background:#0B0B0B; color:#F4F4F2; font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:600; font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; opacity:0; scale:.6; transition: opacity 200ms ease, scale 260ms var(--ease-out); }
 .cur.on{ opacity:1; scale:1; }
+.cur::before{ content:""; width:6px; height:6px; background:var(--lime); flex-shrink:0; }
+/* ── Lime, round 2 ── the square is the brand's full stop; lime elsewhere only as feedback or on black */
+.sq{ display:inline-block; width:.26em; height:.26em; background:var(--lime); border:max(1.5px,.04em) solid #0B0B0B; margin-left:.12em; vertical-align:baseline; }
+[data-rv] .sq{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; }
+[data-rv].in .sq{ transform:none; opacity:1; transition: transform 1000ms var(--ease-in-out) 450ms, opacity 300ms ease 450ms; }
+@media (prefers-reduced-motion: reduce){ [data-rv] .sq{ transform:none; opacity:1; } }
+.s-foot-logo{ display:inline-flex; align-items:baseline; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:26px; line-height:1; letter-spacing:-.02em; text-transform:uppercase; }
+.s-foot-logo i{ display:inline-block; width:.3em; height:.3em; background:var(--lime); margin-left:-.005em; transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+@media (hover:hover) and (pointer:fine){ .s-foot-logo:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; } }
+.btn[data-done]{ background:var(--lime); color:#0B0B0B; border-color:#0B0B0B; }
+.mnav a.big small{ color:var(--lime); }
+.s-job[data-open] .s-plus{ color:var(--lime); }
+.nav.dark .navlink::after, html.menu-open .nav .navlink::after, .nav.dark .lang i, html.menu-open .nav .lang i{ background:var(--lime); }
+@media (hover:hover) and (pointer:fine){
+  .btn.solid::before{ background:var(--lime); }
+  .btn.solid:hover{ color:#0B0B0B; }
+  .s-foot-row nav a::after{ background:var(--lime); }
+}
+
 .cur-a{ display:inline-block; transition: transform 300ms var(--ease-out); }
 .cur.on .cur-a{ transform:rotate(0deg); }
 @media (hover:none), (pointer:coarse), (prefers-reduced-motion: reduce){ .cur{ display:none; } .mo-img{ cursor:pointer; } }
@@ -453,49 +483,49 @@ html.menu-open .mnav .foot{ opacity:1; }
 </section>
 
 <section class="c-index">
-  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="From paper &lt;em&gt;to platform.&lt;/em&gt;">Do papel <em>à plataforma.</em></h2></div>
+  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="From paper &lt;em&gt;to platform&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Do papel <em>à plataforma<i class="sq"></i></em></h2></div>
   <p class="s-lede" data-rv style="--d:80ms" data-en="Six parts: the problem, the leap from the MVP, the visit, receipts, the brand and verification.">Seis partes: o problema, o salto do MVP, a visita, os recibos, a marca e a verificação.</p></div>
   <nav class="c-idx"><a class="c-idx-row" href="#f1" data-scroll data-rv style="--d:0ms"><span class="mono muted">01</span><span class="nm" data-en="Problem">Problema</span><span class="ttl" data-en="Before the MVP, consignment &lt;em&gt;was done on paper.&lt;/em&gt;">Antes do MVP, a consignação <em>era feita no papel.</em></span><b>5 min</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f2" data-scroll data-rv style="--d:50ms"><span class="mono muted">02</span><span class="nm" data-en="From MVP to Consyu">Do MVP ao Consyu</span><span class="ttl" data-en="The MVP served one shop. Consyu serves &lt;em&gt;many accounts, isolated.&lt;/em&gt;">O MVP atendia uma loja. O Consyu atende <em>muitas contas, isoladas.</em></span><b>10</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f3" data-scroll data-rv style="--d:100ms"><span class="mono muted">03</span><span class="nm" data-en="Visit">Visita</span><span class="ttl" data-en="The visit became four steps because the count &lt;em&gt;happens standing, with a customer waiting.&lt;/em&gt;">A visita virou quatro passos porque a contagem <em>acontece em pé, com cliente esperando.</em></span><b>4</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f4" data-scroll data-rv style="--d:150ms"><span class="mono muted">04</span><span class="nm" data-en="Receipts">Recibos</span><span class="ttl" data-en="The shop sends proof and the maker confirms, &lt;em&gt;without leaving the app.&lt;/em&gt;">A loja manda o comprovante e o criador confirma, <em>sem sair do app.</em></span><b>3</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f5" data-scroll data-rv style="--d:200ms"><span class="mono muted">05</span><span class="nm" data-en="Brand">Marca</span><span class="ttl" data-en="The MVP carried one shop&#x27;s brand. The product got &lt;em&gt;its own name and logo.&lt;/em&gt;">O MVP usava a marca de uma loja. O produto ganhou <em>nome e logo próprios.</em></span><b>consign + you</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f6" data-scroll data-rv style="--d:250ms"><span class="mono muted">06</span><span class="nm" data-en="Verification">Verificação</span><span class="ttl" data-en="Tested before &lt;em&gt;being shown.&lt;/em&gt;">Testado antes <em>de mostrar.</em></span><b>78/78</b><span class="go" aria-hidden="true">↓</span></a></nav>
 </section>
 
 <section class="c-ch" id="f1">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 01 / 06</span><span data-en="Problem">Problema</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Before the MVP, consignment &lt;em&gt;was done on paper.&lt;/em&gt;">Antes do MVP, a consignação <em>era feita no papel.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Before the MVP, consignment &lt;em&gt;was done on paper&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Antes do MVP, a consignação <em>era feita no papel<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="MVP result · one shop">Resultado do MVP · uma loja</span></span><b>5 min</b><p data-en="to check stock in the shop, down from 30. Reported by the maker, not yet timed: measuring is the next step.">para conferir o estoque na loja, antes 30. Relato do criador, ainda não cronometrado: medir é o próximo passo.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="How it was">Como era</dt><dd data-en="The maker carried a printed list and counted whatever was missing as sold. Sales weren&#x27;t recorded on the spot, the amount came from the difference and each side kept its own count.">O criador levava uma lista impressa e contava o que faltava como vendido. A venda não era registrada na hora, o valor saía da diferença e cada lado guardava a própria conta.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="What became a decision">O que virou decisão</dt><dd data-en="The count arrives pre-filled and the maker only taps where the shelf differs. The shop sells through a phone link, with no account. Both sides see the same balance, and the home ranks shops by how much they owe and how long since the last visit.">A contagem chega preenchida e o criador só toca onde a prateleira difere. A loja vende por um link no celular, sem conta. Os dois lados veem o mesmo saldo, e a home ordena as lojas por quanto devem e há quanto tempo não são visitadas.</dd></div></dl>
 <div class="c-shots one contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Each pain, a decision">Cada dor, uma decisão</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/01.jpg" alt="Cada dor, uma decisão" loading="lazy"></button><p class="c-shot-cap" data-en="Shelf, counter, payout and schedule: from paper to product.">Prateleira, balcão, acerto e agenda: do papel ao produto.</p></figure></div>
 </section>
 <section class="c-ch" id="f2">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 02 / 06</span><span data-en="From MVP to Consyu">Do MVP ao Consyu</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP served one shop. Consyu serves &lt;em&gt;many accounts, isolated.&lt;/em&gt;">O MVP atendia uma loja. O Consyu atende <em>muitas contas, isoladas.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP served one shop. Consyu serves &lt;em&gt;many accounts, isolated&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">O MVP atendia uma loja. O Consyu atende <em>muitas contas, isoladas<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="New capabilities">Novos recursos</span></span><b>10</b><p data-en="capabilities on top of the MVP: multiple accounts, sign-up, 4-step visit, receipts, finance, history, restock, WhatsApp, alerts and archiving without losing history.">recursos sobre o MVP: contas múltiplas, cadastro, visita em 4 passos, recibo, finanças, histórico, reposição, WhatsApp, alerta e arquivar sem perder histórico.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="What stayed">O que ficou</dt><dd data-en="The MVP proved the numbers added up, and the database stayed: entries as a fixed record, balance calculated and never typed, reversal instead of delete, and a private link for the shop.">O MVP provou que a conta fechava, e o banco de dados ficou: lançamento como registro fixo, saldo calculado e nunca digitado, estorno em vez de apagar e link privado para a loja.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="What changed">O que mudou</dt><dd data-en="Interface, brand and account structure are new: each maker sees only their own data. Before that came a benchmark of 9 products on a 2×2 map, personas, journeys and hypotheses to validate.">Interface, marca e estrutura de contas são novas: cada criador vê só os próprios dados. Antes disso, um benchmark de 9 produtos num mapa 2×2, personas, jornadas e hipóteses para validar.</dd></div></dl>
 <div class="c-shots contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Before and after">Antes e depois</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/02.jpg" alt="Antes e depois" loading="lazy"></button><p class="c-shot-cap" data-en="One shop with a side menu; many accounts with their own brand.">Uma loja com menu lateral; muitas contas com marca própria.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Ten new capabilities">Dez recursos novos</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/03.jpg" alt="Dez recursos novos" loading="lazy"></button><p class="c-shot-cap" data-en="What comes before and after closing a shop&#x27;s account.">O que vem antes e depois de fechar a conta de uma loja.</p></figure></div>
 </section>
 <section class="c-ch" id="f3">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 03 / 06</span><span data-en="Visit">Visita</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The visit became four steps because the count &lt;em&gt;happens standing, with a customer waiting.&lt;/em&gt;">A visita virou quatro passos porque a contagem <em>acontece em pé, com cliente esperando.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The visit became four steps because the count &lt;em&gt;happens standing, with a customer waiting&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">A visita virou quatro passos porque a contagem <em>acontece em pé, com cliente esperando<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="The decision">A decisão</span></span><b>4</b><p data-en="steps: count, sell, settle and close. One goal per screen, saved at every step.">passos: contar, vender, acertar e fechar. Um objetivo por tela, salvo a cada passo.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Two architectures">Duas arquiteturas</dt><dd data-en="I studied two options: an attention list with a guided visit or cards with an open visit. Guided won: the list order itself answers who owes and for how long, and it takes decisions off whoever is in the shop.">Estudei duas opções: lista de atenção com visita guiada ou cards com visita aberta. A guiada venceu: responde quem deve e há quanto tempo pela própria ordem da lista, e tira decisões de quem está na loja.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="The shop">A loja</dt><dd data-en="For someone who only wants to collect or restock, the partner page has shortcuts: record sale, settle, restock and WhatsApp. The shop records sales through a private link, with no account.">Para quem só quer cobrar ou repor, a página do parceiro tem atalhos: registrar venda, acertar, repor e WhatsApp. A loja registra vendas por um link privado, sem criar conta.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Guided visit">Visita guiada</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/04.jpg" alt="Visita guiada" loading="lazy"></button><p class="c-shot-cap" data-en="Count, sell, settle and close, with a summary ready to send.">Contar, vender, acertar e fechar, com o resumo pronto para enviar.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Shop portal">Portal da loja</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/05.jpg" alt="Portal da loja" loading="lazy"></button><p class="c-shot-cap" data-en="The shop records a sale through a private link, no account.">A loja registra a venda por um link privado, sem conta.</p></figure></div>
 </section>
 <section class="c-ch" id="f4">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 04 / 06</span><span data-en="Receipts">Recibos</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The shop sends proof and the maker confirms, &lt;em&gt;without leaving the app.&lt;/em&gt;">A loja manda o comprovante e o criador confirma, <em>sem sair do app.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The shop sends proof and the maker confirms, &lt;em&gt;without leaving the app&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">A loja manda o comprovante e o criador confirma, <em>sem sair do app<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Receipt status">Status do recibo</span></span><b>3</b><p data-en="states that only move forward: sent, seen and confirmed. On confirmation, both sides&#x27; balance closes.">estados que só andam para frente: enviado, visto e confirmado. Ao confirmar, o saldo dos dois lados fecha.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Receipts">Recibos</dt><dd data-en="The shop photographs the receipt in the portal; the status advances on its own when the maker opens it, and a bell alerts on each new receipt.">A loja fotografa o comprovante no portal; o status avança sozinho quando o criador abre, e um alerta avisa a cada recibo novo.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Finance">Finanças</dt><dd data-en="Sold, passed on and received by period, with CSV export. Per-shop history is there to check discrepancies: corrections show up as reversals, never deleted.">Vendido, repassado e recebido por período, com exportação em CSV. O histórico por loja serve para checar divergências: o que foi corrigido aparece como estorno, nunca apagado.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Receipts and finance">Recibos e finanças</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/06.jpg" alt="Recibos e finanças" loading="lazy"></button><p class="c-shot-cap" data-en="Sent, seen, confirmed; and the period&#x27;s finances.">Enviado, visto, confirmado; e o caixa do período.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Partner page">Página do parceiro</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/07.jpg" alt="Página do parceiro" loading="lazy"></button><p class="c-shot-cap" data-en="Four actions: sale, settle, restock and WhatsApp.">Quatro ações: venda, acerto, reposição e WhatsApp.</p></figure></div>
 </section>
 <section class="c-ch" id="f5">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 05 / 06</span><span data-en="Brand">Marca</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP carried one shop&#x27;s brand. The product got &lt;em&gt;its own name and logo.&lt;/em&gt;">O MVP usava a marca de uma loja. O produto ganhou <em>nome e logo próprios.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP carried one shop&#x27;s brand. The product got &lt;em&gt;its own name and logo&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">O MVP usava a marca de uma loja. O produto ganhou <em>nome e logo próprios<i class="sq"></i></em></h2>
 <div class="c-res word" data-rv style="--d:100ms"><span class="mono muted"><span data-en="The name">O nome</span></span><b>consign + you</b><p data-en="Short, says what the product does and speaks to whoever uses it. The “yu” in a second colour always marks the you.">Curto, diz o que o produto faz e fala com quem usa. O “yu” em segunda cor marca sempre o você.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Identity">Identidade</dt><dd data-en="The c of consign and the y of you in a single symbol, one drawing that works from 1024 to 16px. Three colours: ink for numbers, a calm notebook paper, and orange for the one action on screen, far from the blue and green of money apps.">O c de consign e o y de you num símbolo só, um desenho que funciona de 1024 a 16px. Três cores: tinta para números, papel calmo de caderno de visita e laranja para a única ação da tela, longe do azul e verde dos apps de dinheiro.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="System">Sistema</dt><dd data-en="Tokens and components shared between Figma and code: 37 base colours, 33 usage colours and 13 text styles. Three motion curves, each with a named purpose.">Tokens e componentes compartilhados entre Figma e código: 37 cores base, 33 de uso e 13 estilos de texto. Três curvas de movimento, cada uma com um propósito nomeado.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Name and logo">Nome e logo</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/08.jpg" alt="Nome e logo" loading="lazy"></button><p class="c-shot-cap" data-en="Consign + you: symbol, app icon and the three colours.">Consign + you: símbolo, ícone do app e as três cores.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Design system">Design system</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/09.jpg" alt="Design system" loading="lazy"></button><p class="c-shot-cap" data-en="The same tokens and components in Figma and in code.">Tokens e componentes iguais no Figma e no código.</p></figure></div>
 </section>
 <section class="c-ch" id="f6">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 06 / 06</span><span data-en="Verification">Verificação</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Tested before &lt;em&gt;being shown.&lt;/em&gt;">Testado antes <em>de mostrar.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Tested before &lt;em&gt;being shown&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Testado antes <em>de mostrar<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Account isolation">Isolamento entre contas</span></span><b>78/78</b><p data-en="isolation checks passed: no maker sees another&#x27;s data.">verificações de isolamento passaram: nenhum criador vê dados de outro.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Tests">Testes</dt><dd data-en="14 flows tested end to end, with suites for routes, login and database, in PT and EN, on phone and desktop.">14 fluxos testados de ponta a ponta, com suítes para rotas, login e banco de dados, em PT e EN, no celular e no desktop.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Security review">Revisão de segurança</dt><dd data-en="The security review found 5 defects, and all were fixed before closing the case.">A revisão de segurança encontrou 5 defeitos, e todos foram corrigidos antes de fechar o case.</dd></div></dl>
 
@@ -503,7 +533,7 @@ html.menu-open .mnav .foot{ opacity:1; }
 
 <section class="s-sec c-band c-insight">
   <span class="s-kicker mono muted" data-en="What I take from this case">O que levo desse case</span>
-  <h2 class="s-mega" data-rv data-en="From paper to a platform, &lt;em&gt;with the same balance.&lt;/em&gt;">Do papel a uma plataforma, <em>com o mesmo saldo.</em></h2>
+  <h2 class="s-mega" data-rv data-en="From paper to a platform, &lt;em&gt;with the same balance&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Do papel a uma plataforma, <em>com o mesmo saldo<i class="sq"></i></em></h2>
   <div class="c-insight-cols"><p data-rv style="--d:0ms" data-en="The best decision was to keep what the MVP already got right, fixed entries and a calculated balance, and change only what blocked growth: accounts, the visit and the brand.">A melhor decisão foi manter o que o MVP já acertava, os lançamentos fixos e o saldo calculado, e mudar só o que travava o crescimento: contas, visita e marca.</p><p data-rv style="--d:80ms" data-en="I used AI to support research, code and prototypes. Decisions and approvals are mine.">Usei IA como apoio em pesquisa, código e protótipos. Decisões e aprovações são minhas.</p><p data-rv style="--d:160ms" data-en="The data in this case is fictional, and the 5 minutes is the maker&#x27;s report, not a measurement. Timing the visit is the next step.">Os dados do case são fictícios, e os 5 minutos são relato do criador, não medição. Cronometrar a visita é o próximo passo.</p></div>
   <div class="c-next">
     <a class="c-next-img" href="case-stlflix.html" data-cursor="Abrir case" data-cursor-en="Open case" data-rv><img class="px" src="img/stlflix.jpg" alt="STLFLIX" loading="lazy"></a>
@@ -516,10 +546,10 @@ html.menu-open .mnav .foot{ opacity:1; }
 
 <section class="s-sec s-contact" id="contato">
   <span class="s-kicker mono muted" data-en="Contact">Contato</span>
-  <h2 class="s-mega" data-rv data-en="Let's <em>talk.</em>">Vamos <em>conversar.</em></h2>
+  <h2 class="s-mega" data-rv data-en="Let's <em>talk<i class="sq"></i></em>">Vamos <em>conversar<i class="sq"></i></em></h2>
   <div class="s-channels" id="channels"></div>
 </section>
-<footer class="s-foot"><div class="s-foot-row"><span>Michel Angelo</span>
+<footer class="s-foot"><div class="s-foot-row"><a class="s-foot-logo" href="index.html" aria-label="MICHEL, início">MICHEL<i aria-hidden="true"></i></a>
   <nav class="mono"><a href="https://www.linkedin.com/in/stsangelo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/dangelomichel" target="_blank" rel="noopener">Behance</a><a href="https://wa.me/5511970926936" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:stsangelodesign@gmail.com">Email</a></nav>
   <span class="mono muted">© 2026 · Minas Gerais</span></div></footer>
 </main>
@@ -723,9 +753,12 @@ addEventListener('resize', () => { if (!toneRaf) toneRaf = requestAnimationFrame
 
 // Menu sheet: built from the nav's own links each time it opens, so it follows the language
 const mnav = document.createElement('div'); mnav.className = 'mnav'; mnav.setAttribute('aria-hidden', 'true');
-document.body.appendChild(mnav);
+// lives inside #stage, the same layer as the nav, so it opens under the bar and the close button stays on top
+const menuHost = () => document.getElementById('stage') || document.body;
+menuHost().appendChild(mnav);
 function setMenu(open){
   const btn = document.querySelector('[data-menu]');
+  if (mnav.parentElement !== menuHost()) menuHost().appendChild(mnav);   // a re-render may have replaced it
   if (open){
     const links = [...document.querySelectorAll('.nav .links a')];
     const social = [...document.querySelectorAll('.nav .social')];

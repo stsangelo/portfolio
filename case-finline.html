@@ -17,6 +17,7 @@
   --punk: "Archivo", "Inter Tight", sans-serif;
   --gutter: clamp(16px, 3.2vw, 48px);
   --bg:#FFFFFF; --ink:#0B0B0B; --muted:#787878; --line:rgba(11,11,11,.14);
+  --lime:#D4FF3A;   /* the one colour: only ever the square, or a small accent on black */
   --radius:0px;
 }
 *{ box-sizing:border-box; margin:0; padding:0; }
@@ -25,7 +26,7 @@ body{ background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-f
 img{ display:block; max-width:100%; }
 a{ color:inherit; text-decoration:none; }
 button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
-::selection{ background:var(--ink); color:var(--bg); }
+::selection{ background:var(--lime); color:#0B0B0B; }
 
 /* Small labels: Archivo, wide and uppercase (replaces the old monospace) */
 .mono{ font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:500; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
@@ -36,7 +37,11 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 /* ───────────── Nav ───────────── */
 .nav{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px var(--gutter); background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); }
 .nav .brand{ white-space:nowrap; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:17px; letter-spacing:-.02em; text-transform:uppercase; }
-.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:currentColor; margin-left:2px; }
+.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:var(--lime); border:1.5px solid #0B0B0B; margin-left:-.005em; }
+/* The logo: the square arrives turned and loose, then snaps onto the foot of the L */
+@keyframes brand-snap{ 0%{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; } 25%{ opacity:1; } 100%{ transform:none; opacity:1; } }
+.nav .brand i{ animation: brand-snap 1100ms var(--ease-in-out) 450ms both; }
+@media (prefers-reduced-motion: reduce){ .nav .brand i{ animation:none; } }
 .nav .links{ display:flex; gap:clamp(14px,1.8vw,26px); }
 .nav .right{ display:flex; align-items:center; gap:clamp(12px,1.6vw,22px); }
 .navlink{ font-size:14px; position:relative; }
@@ -80,7 +85,12 @@ html.menu-open .mnav .foot{ opacity:1; }
 .lang button{ width:26px; text-align:center; color:var(--muted); transition: color 200ms ease; }
 .lang button[aria-pressed="true"]{ color:var(--ink); }
 .lang .slash{ width:10px; text-align:center; color:var(--line); }
-.lang i{ position:absolute; left:6px; bottom:0; width:14px; height:1.5px; background:var(--ink); transition: transform 260ms var(--ease-out); }
+.lang{ isolation:isolate; }
+/* the chosen language sits on a lime block that slides between PT and EN */
+.lang i{ position:absolute; z-index:-1; left:0; top:-5px; bottom:-1px; width:26px; background:var(--lime); transition: transform 300ms var(--ease-out); }
+.lang button[aria-pressed="true"]{ color:#0B0B0B !important; }
+.nav.lime .lang i{ background:#0B0B0B; }
+.nav.lime .lang button[aria-pressed="true"]{ color:var(--lime) !important; }
 .lang[data-lang="en"] i{ transform:translateX(36px); }
 @media (hover:hover) and (pointer:fine){ .lang button:hover{ color:var(--ink); } }
 
@@ -158,8 +168,9 @@ html.menu-open .mnav .foot{ opacity:1; }
    Hover only on real pointers. Everything moves with transform/opacity, under 400ms, strong ease-out. */
 @media (hover:hover) and (pointer:fine){
   /* Brand: the square turns into a diamond */
-  .nav .brand i{ transition: transform 400ms var(--ease-out); }
-  .nav .brand:hover i{ transform:rotate(45deg) scale(.85); }
+  /* Hover: the square lifts off, turned, and snaps back onto the L when you leave */
+  .nav .brand i{ transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+  .nav .brand:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; }
 
   /* Buttons: the opposite colour sweeps up from the bottom edge */
   .btn{ position:relative; isolation:isolate; overflow:hidden; }
@@ -216,6 +227,25 @@ html.menu-open .mnav .foot{ opacity:1; }
 /* Cursor label over the case covers: follows the pointer with a little lag */
 .cur{ position:fixed; left:0; top:0; z-index:60; pointer-events:none; display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; background:#0B0B0B; color:#F4F4F2; font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:600; font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; opacity:0; scale:.6; transition: opacity 200ms ease, scale 260ms var(--ease-out); }
 .cur.on{ opacity:1; scale:1; }
+.cur::before{ content:""; width:6px; height:6px; background:var(--lime); flex-shrink:0; }
+/* ── Lime, round 2 ── the square is the brand's full stop; lime elsewhere only as feedback or on black */
+.sq{ display:inline-block; width:.26em; height:.26em; background:var(--lime); border:max(1.5px,.04em) solid #0B0B0B; margin-left:.12em; vertical-align:baseline; }
+[data-rv] .sq{ transform:translate(.22em,-.4em) rotate(45deg) scale(.85); opacity:0; }
+[data-rv].in .sq{ transform:none; opacity:1; transition: transform 1000ms var(--ease-in-out) 450ms, opacity 300ms ease 450ms; }
+@media (prefers-reduced-motion: reduce){ [data-rv] .sq{ transform:none; opacity:1; } }
+.s-foot-logo{ display:inline-flex; align-items:baseline; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:26px; line-height:1; letter-spacing:-.02em; text-transform:uppercase; }
+.s-foot-logo i{ display:inline-block; width:.3em; height:.3em; background:var(--lime); margin-left:-.005em; transition: translate 420ms var(--ease-in-out), rotate 420ms var(--ease-in-out), scale 420ms var(--ease-in-out); }
+@media (hover:hover) and (pointer:fine){ .s-foot-logo:hover i{ translate:.22em -.4em; rotate:45deg; scale:.85; } }
+.btn[data-done]{ background:var(--lime); color:#0B0B0B; border-color:#0B0B0B; }
+.mnav a.big small{ color:var(--lime); }
+.s-job[data-open] .s-plus{ color:var(--lime); }
+.nav.dark .navlink::after, html.menu-open .nav .navlink::after, .nav.dark .lang i, html.menu-open .nav .lang i{ background:var(--lime); }
+@media (hover:hover) and (pointer:fine){
+  .btn.solid::before{ background:var(--lime); }
+  .btn.solid:hover{ color:#0B0B0B; }
+  .s-foot-row nav a::after{ background:var(--lime); }
+}
+
 .cur-a{ display:inline-block; transition: transform 300ms var(--ease-out); }
 .cur.on .cur-a{ transform:rotate(0deg); }
 @media (hover:none), (pointer:coarse), (prefers-reduced-motion: reduce){ .cur{ display:none; } .mo-img{ cursor:pointer; } }
@@ -453,42 +483,42 @@ html.menu-open .mnav .foot{ opacity:1; }
 </section>
 
 <section class="c-index">
-  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="From the problem &lt;em&gt;to handoff.&lt;/em&gt;">Do problema <em>ao handoff.</em></h2></div>
+  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="From the problem &lt;em&gt;to handoff&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Do problema <em>ao handoff<i class="sq"></i></em></h2></div>
   <p class="s-lede" data-rv style="--d:80ms" data-en="Five parts: the problem, entry without typing, the language of cash, the brand and the system behind it all.">Cinco partes: o problema, o lançamento sem digitação, a linguagem do caixa, a marca e o sistema que sustenta tudo.</p></div>
   <nav class="c-idx"><a class="c-idx-row" href="#f1" data-scroll data-rv style="--d:0ms"><span class="mono muted">01</span><span class="nm" data-en="Problem">Problema</span><span class="ttl" data-en="Small business owners couldn&#x27;t see &lt;em&gt;what came in, what went out and what&#x27;s due.&lt;/em&gt;">Donos de pequenos negócios não viam <em>o que entrou, o que saiu e o que vence.</em></span><b>5</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f2" data-scroll data-rv style="--d:50ms"><span class="mono muted">02</span><span class="nm" data-en="Less typing">Menos digitação</span><span class="ttl" data-en="Less typing, &lt;em&gt;without asking for the bank.&lt;/em&gt;">Menos digitação, <em>sem pedir o banco.</em></span><b>12</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f3" data-scroll data-rv style="--d:100ms"><span class="mono muted">03</span><span class="nm" data-en="Language">Linguagem</span><span class="ttl" data-en="The language of cash, &lt;em&gt;not of accounting.&lt;/em&gt;">A linguagem do caixa, <em>não da contabilidade.</em></span><b>6</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f4" data-scroll data-rv style="--d:150ms"><span class="mono muted">04</span><span class="nm" data-en="Brand">Marca</span><span class="ttl" data-en="One signature element: &lt;em&gt;the line.&lt;/em&gt;">Um elemento só: <em>a linha.</em></span><b>1 linha</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f5" data-scroll data-rv style="--d:200ms"><span class="mono muted">05</span><span class="nm" data-en="System">Sistema</span><span class="ttl" data-en="Built once, &lt;em&gt;reused on every screen.&lt;/em&gt;">Feito uma vez, <em>reusado em toda tela.</em></span><b>75</b><span class="go" aria-hidden="true">↓</span></a></nav>
 </section>
 
 <section class="c-ch" id="f1">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 01 / 05</span><span data-en="Problem">Problema</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Small business owners couldn&#x27;t see &lt;em&gt;what came in, what went out and what&#x27;s due.&lt;/em&gt;">Donos de pequenos negócios não viam <em>o que entrou, o que saiu e o que vence.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Small business owners couldn&#x27;t see &lt;em&gt;what came in, what went out and what&#x27;s due&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Donos de pequenos negócios não viam <em>o que entrou, o que saiu e o que vence<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Benchmark">Benchmark</span></span><b>5</b><p data-en="tools audited: Conta Azul, Organizze, Nibo, Wave and Granatum. All asked for accounting setup or charged for bank sync.">ferramentas auditadas: Conta Azul, Organizze, Nibo, Wave e Granatum. Todas pediam configuração contábil ou cobravam pela sincronização com o banco.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="What I found">O que encontrei</dt><dd data-en="Public complaints (Reclame Aqui, Reddit, Trustpilot, app stores) repeated three pains: the bank connection fails silently, setup asks for a chart of accounts before the first balance, and you either type everything or pay to sync.">Reclamações públicas (Reclame Aqui, Reddit, Trustpilot, lojas de apps) repetiam três dores: a conexão com o banco cai em silêncio, o cadastro pede plano de contas antes do primeiro saldo, e ou se digita tudo ou se paga para sincronizar.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="The gap">A lacuna</dt><dd data-en="Light setup and easy entry. Zero accounting questions on first use, local statement import and monthly recurrence instead of paid sync.">Configuração leve e lançamento fácil. Zero perguntas contábeis no primeiro uso, importação local de extrato e recorrência mensal no lugar da sincronização paga.</dd></div></dl>
 <div class="c-shots contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Benchmark">Benchmark</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/01.jpg" alt="Benchmark" loading="lazy"></button><p class="c-shot-cap" data-en="Five tools, the friction in each, and where Finline fits.">Cinco ferramentas, a fricção de cada uma e onde a Finline entra.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Pains → decisions">Dores → decisões</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/02.jpg" alt="Dores → decisões" loading="lazy"></button><p class="c-shot-cap" data-en="Each public pain became a product decision.">Cada dor pública virou uma decisão de produto.</p></figure></div>
 </section>
 <section class="c-ch" id="f2">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 02 / 05</span><span data-en="Less typing">Menos digitação</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Less typing, &lt;em&gt;without asking for the bank.&lt;/em&gt;">Menos digitação, <em>sem pedir o banco.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Less typing, &lt;em&gt;without asking for the bank&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Menos digitação, <em>sem pedir o banco<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Recurrence">Recorrência</span></span><b>12</b><p data-en="entries created with one option. Monthly recurrence adjusts to the end of the month when needed.">lançamentos criados com uma opção. A recorrência mensal já ajusta para o fim do mês quando precisa.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Statement import">Importar extrato</dt><dd data-en="CSV or OFX read in the browser, with a preview before anything is saved; duplicates are skipped automatically. The bet: importing a local statement beats connecting a bank to a new product.">CSV ou OFX lido no próprio navegador, com prévia antes de salvar; duplicados são pulados sozinhos. A aposta: importar um extrato local vence conectar o banco a um produto novo.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Due dates">Vencimentos</dt><dd data-en="Settling happens right in the list, with “Mark as paid” or “Confirm receipt”. Empty states invite the first action, and transactions have search, filters and CSV or PDF export.">A baixa acontece na própria lista, com “Marcar como pago” ou “Confirmar recebimento”. Estados vazios convidam à primeira ação, e as transações têm busca, filtros e exportação em CSV ou PDF.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Import and repeat">Importar e repetir</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/03.jpg" alt="Importar e repetir" loading="lazy"></button><p class="c-shot-cap" data-en="Statement preview and a recurring entry in one option.">Prévia do extrato e lançamento recorrente em uma opção.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Due dates and transactions">Vencimentos e transações</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/04.jpg" alt="Vencimentos e transações" loading="lazy"></button><p class="c-shot-cap" data-en="Settle straight from the list; filters and export in transactions.">Baixa direto na lista; filtros e exportação nas transações.</p></figure></div>
 </section>
 <section class="c-ch" id="f3">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 03 / 05</span><span data-en="Language">Linguagem</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The language of cash, &lt;em&gt;not of accounting.&lt;/em&gt;">A linguagem do caixa, <em>não da contabilidade.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The language of cash, &lt;em&gt;not of accounting&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">A linguagem do caixa, <em>não da contabilidade<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="What shipped">O que foi entregue</span></span><b>6</b><p data-en="features prioritized by value × effort: projected balance, statement import, one-tap settle, recurrence, saved contacts and export.">recursos priorizados por valor × esforço: saldo projetado, importação de extrato, baixa em um toque, recorrência, contatos salvos e exportação.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="What was left out">O que ficou de fora</dt><dd data-en="Duplicating an entry was left for later. Open Finance and AI categorization were out of scope: the product had to work without depending on the bank.">Duplicar lançamento ficou para depois. Open Finance e categorização por IA ficaram fora do escopo: o produto precisava funcionar sem depender do banco.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="UX writing">UX writing</dt><dd data-en="“Available balance” became “Current account balance”; “Payables and receivables” became “Balance in 30 days”; “Counterparty” became “Who paid · Paid to”. The question adapts to income or expense, and the action sits on the due-date row.">“Saldo disponível” virou “Saldo em conta”; “Contas a pagar e receber” virou “Saldo em 30 dias”; “Contraparte” virou “Quem pagou · Pago a”. A pergunta se adapta a entrada ou saída, e a ação fica na linha do vencimento.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Dashboard">Painel</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/05.jpg" alt="Painel" loading="lazy"></button><p class="c-shot-cap" data-en="Today&#x27;s balance, the 30-day balance and what&#x27;s due, on one screen.">Saldo de hoje, saldo em 30 dias e o que vence, numa tela só.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Scope and writing">Escopo e escrita</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/06.jpg" alt="Escopo e escrita" loading="lazy"></button><p class="c-shot-cap" data-en="What shipped, what was left out and how each term changed.">O que entrou, o que ficou de fora e como cada termo mudou.</p></figure></div>
 </section>
 <section class="c-ch" id="f4">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 04 / 05</span><span data-en="Brand">Marca</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="One signature element: &lt;em&gt;the line.&lt;/em&gt;">Um elemento só: <em>a linha.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="One signature element: &lt;em&gt;the line&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Um elemento só: <em>a linha<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="The signature">A assinatura</span></span><b>1 linha</b><p data-en="Solid is what happened, dotted is what&#x27;s scheduled, and one dot marks today.">Contínua é o que aconteceu, pontilhada é o que está agendado, e um ponto marca hoje.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Principles">Princípios</dt><dd data-en="Clear, direct and calm: no financial jargon, one decision per screen, no false alarms. A first version was rejected and made way for a new brand direction.">Clara, direta e calma: sem jargão financeiro, uma decisão por tela, sem alarmes falsos. Uma primeira versão foi rejeitada e deu lugar a uma nova direção de marca.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="What Finline is not">O que a Finline não é</dt><dd data-en="It isn&#x27;t a bank or an investment app, doesn&#x27;t do taxes, doesn&#x27;t promise savings or use badges, and doesn&#x27;t read your account on its own. Data comes in through CSV or OFX statements.">Não é banco nem investimento, não faz imposto, não promete economia nem usa medalhas, e não lê sua conta sozinha. Os dados entram por extrato CSV ou OFX.</dd></div></dl>
 <div class="c-shots contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Brand">Marca</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/07.jpg" alt="Marca" loading="lazy"></button><p class="c-shot-cap" data-en="Principles, what the brand is not, colours and checked contrast.">Princípios, o que a marca não é, cores e contraste conferido.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Logo and type">Logo e tipografia</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/08.jpg" alt="Logo e tipografia" loading="lazy"></button><p class="c-shot-cap" data-en="The line becomes the logo and pairs with the type.">A linha vira logo e conversa com a tipografia.</p></figure></div>
 </section>
 <section class="c-ch" id="f5">
 <div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 05 / 05</span><span data-en="System">Sistema</span></div>
-<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Built once, &lt;em&gt;reused on every screen.&lt;/em&gt;">Feito uma vez, <em>reusado em toda tela.</em></h2>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Built once, &lt;em&gt;reused on every screen&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Feito uma vez, <em>reusado em toda tela<i class="sq"></i></em></h2>
 <div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Design system">Design system</span></span><b>75</b><p data-en="tokens as variables: primitives feed semantic tokens, which feed 44 components with variants.">tokens como variáveis: primitivos alimentam semânticos, que alimentam 44 componentes com variantes.</p></div></div>
 <dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="The system">O sistema</dt><dd data-en="Colours with checked contrast, five motion durations with named uses (160 to 400ms) and buttons in 3 styles × 4 states.">Cores com contraste conferido, cinco durações de movimento com uso nomeado (de 160 a 400ms) e botões em 3 estilos × 4 estados.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="The handoff">O handoff</dt><dd data-en="Delivered in Figma with a working prototype: 25 desktop screens, 20 mobile, 231 connections, PT/EN and BRL/USD/EUR. Login, billing and help are simulated, with demo data and no backend.">Entregue no Figma com protótipo navegável: 25 telas desktop, 20 mobile, 231 conexões, PT/EN e BRL/USD/EUR. Login, cobrança e ajuda são simulados, com dados de demonstração e sem backend.</dd></div></dl>
 <div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Design system">Design system</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/09.jpg" alt="Design system" loading="lazy"></button><p class="c-shot-cap" data-en="Components, colour and motion tokens, button states.">Componentes, tokens de cor e de movimento, estados de botão.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="On mobile">No celular</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/finline/10.jpg" alt="No celular" loading="lazy"></button><p class="c-shot-cap" data-en="The same cash flow, built for the pocket.">O mesmo caixa, pensado para o bolso.</p></figure></div>
@@ -496,7 +526,7 @@ html.menu-open .mnav .foot{ opacity:1; }
 
 <section class="s-sec c-band c-insight">
   <span class="s-kicker mono muted" data-en="What I take from this case">O que levo desse case</span>
-  <h2 class="s-mega" data-rv data-en="Brand, product and web, &lt;em&gt;end to end.&lt;/em&gt;">Marca, produto e web, <em>de ponta a ponta.</em></h2>
+  <h2 class="s-mega" data-rv data-en="Brand, product and web, &lt;em&gt;end to end&lt;i class=&quot;sq&quot;&gt;&lt;/i&gt;&lt;/em&gt;">Marca, produto e web, <em>de ponta a ponta<i class="sq"></i></em></h2>
   <div class="c-insight-cols"><p data-rv style="--d:0ms" data-en="Ten days solo forces you to decide early what not to do. Leaving Open Finance and AI out is what made it possible to deliver a whole product, with brand, system and landing page.">Dez dias sozinho obrigam a escolher cedo o que não fazer. Deixar Open Finance e IA de fora foi o que permitiu entregar um produto inteiro, com marca, sistema e landing page.</p><p data-rv style="--d:80ms" data-en="The core hypothesis, that importing a statement beats connecting a bank, still needs validating. The plan is five interviews and a moderated test of the four journeys.">A hipótese central, de que importar um extrato vence conectar o banco, ainda precisa de validação. O plano é de cinco entrevistas e um teste moderado das quatro jornadas.</p><p data-rv style="--d:160ms" data-en="The numbers in this case are delivery numbers, not usage: a freelance project, with no launch followed.">Os números deste case são de entrega, não de uso: um projeto freelance, sem lançamento acompanhado.</p></div>
   <div class="c-next">
     <a class="c-next-img" href="case-consyu.html" data-cursor="Abrir case" data-cursor-en="Open case" data-rv><img class="px" src="img/consyu-cover.jpg" alt="CONSYU" loading="lazy"></a>
@@ -509,10 +539,10 @@ html.menu-open .mnav .foot{ opacity:1; }
 
 <section class="s-sec s-contact" id="contato">
   <span class="s-kicker mono muted" data-en="Contact">Contato</span>
-  <h2 class="s-mega" data-rv data-en="Let's <em>talk.</em>">Vamos <em>conversar.</em></h2>
+  <h2 class="s-mega" data-rv data-en="Let's <em>talk<i class="sq"></i></em>">Vamos <em>conversar<i class="sq"></i></em></h2>
   <div class="s-channels" id="channels"></div>
 </section>
-<footer class="s-foot"><div class="s-foot-row"><span>Michel Angelo</span>
+<footer class="s-foot"><div class="s-foot-row"><a class="s-foot-logo" href="index.html" aria-label="MICHEL, início">MICHEL<i aria-hidden="true"></i></a>
   <nav class="mono"><a href="https://www.linkedin.com/in/stsangelo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/dangelomichel" target="_blank" rel="noopener">Behance</a><a href="https://wa.me/5511970926936" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:stsangelodesign@gmail.com">Email</a></nav>
   <span class="mono muted">© 2026 · Minas Gerais</span></div></footer>
 </main>
@@ -716,9 +746,12 @@ addEventListener('resize', () => { if (!toneRaf) toneRaf = requestAnimationFrame
 
 // Menu sheet: built from the nav's own links each time it opens, so it follows the language
 const mnav = document.createElement('div'); mnav.className = 'mnav'; mnav.setAttribute('aria-hidden', 'true');
-document.body.appendChild(mnav);
+// lives inside #stage, the same layer as the nav, so it opens under the bar and the close button stays on top
+const menuHost = () => document.getElementById('stage') || document.body;
+menuHost().appendChild(mnav);
 function setMenu(open){
   const btn = document.querySelector('[data-menu]');
+  if (mnav.parentElement !== menuHost()) menuHost().appendChild(mnav);   // a re-render may have replaced it
   if (open){
     const links = [...document.querySelectorAll('.nav .links a')];
     const social = [...document.querySelectorAll('.nav .social')];
