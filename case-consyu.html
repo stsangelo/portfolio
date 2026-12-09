@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONSYU · Case 04 — Michel Angelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Inter+Tight:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* Shared with index.html (copied; keep both in step) */
+/* ───────────── Tokens ───────────── */
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sans: "Inter Tight", system-ui, sans-serif;
+  --punk: "Archivo", "Inter Tight", sans-serif;
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --bg:#FFFFFF; --ink:#0B0B0B; --muted:#787878; --line:rgba(11,11,11,.14);
+  --radius:0px;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html{ background:var(--bg); }
+body{ background:var(--bg); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:clip; }
+img{ display:block; max-width:100%; }
+a{ color:inherit; text-decoration:none; }
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+::selection{ background:var(--ink); color:var(--bg); }
+
+/* Small labels: Archivo, wide and uppercase (replaces the old monospace) */
+.mono{ font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:500; font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.muted{ color:var(--muted); }
+.press{ transition: transform 160ms var(--ease-out); }
+.press:active{ transform: scale(.97); }
+
+/* ───────────── Nav ───────────── */
+.nav{ position:fixed; inset:0 0 auto 0; z-index:50; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px var(--gutter); background:color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); }
+.nav .brand{ white-space:nowrap; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:17px; letter-spacing:-.02em; text-transform:uppercase; }
+.nav .brand i{ font-style:normal; display:inline-block; width:.3em; height:.3em; background:currentColor; margin-left:2px; }
+.nav .links{ display:flex; gap:clamp(14px,1.8vw,26px); }
+.nav .right{ display:flex; align-items:center; gap:clamp(12px,1.6vw,22px); }
+.navlink{ font-size:14px; position:relative; }
+.navlink::after{ content:""; position:absolute; left:0; right:0; bottom:-3px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:right; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){ .navlink:hover::after{ transform:scaleX(1); transform-origin:left; } }
+.social{ display:inline-flex; align-items:center; gap:5px; }
+.social .arr{ display:inline-block; font-size:12px; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){ .social:hover .arr{ transform:translate(2px,-2px); } }
+.social .short{ display:none; }
+.nav .sep{ width:1px; height:14px; background:var(--line); }
+
+/* Over a black band the bar turns black too, so it never sits as a grey stripe */
+.nav{ transition: background-color 300ms ease, color 300ms ease; }
+.nav.dark{ --bg:#0B0B0B; --ink:#F4F4F2; --muted:#9C9C98; --line:rgba(244,244,242,.22); color:var(--ink); }
+
+/* Mobile menu: a full-screen black sheet with the sections set large */
+.menu-btn{ display:none; align-items:center; gap:8px; height:32px; }
+.menu-btn .bars{ position:relative; width:18px; height:8px; }
+.menu-btn .bars::before, .menu-btn .bars::after{ content:""; position:absolute; left:0; right:0; height:1.5px; background:currentColor; transition: transform 300ms var(--ease-out); }
+.menu-btn .bars::before{ top:0; } .menu-btn .bars::after{ bottom:0; }
+html.menu-open .menu-btn .bars::before{ transform:translateY(3.25px) rotate(45deg); }
+html.menu-open .menu-btn .bars::after{ transform:translateY(-3.25px) rotate(-45deg); }
+.mnav{ position:fixed; inset:0; z-index:45; background:#0B0B0B; color:#F4F4F2; display:flex; flex-direction:column; justify-content:space-between; padding:96px var(--gutter) calc(28px + env(safe-area-inset-bottom)); clip-path:inset(0 0 100% 0); transition: clip-path 520ms var(--ease-in-out); visibility:hidden; }
+html.menu-open .mnav{ clip-path:inset(0 0 0 0); visibility:visible; }
+html.menu-open{ overflow:hidden; }
+html.menu-open .nav{ --bg:#0B0B0B; --ink:#F4F4F2; --muted:#9C9C98; --line:rgba(244,244,242,.22); color:var(--ink); background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.mnav ol{ list-style:none; display:flex; flex-direction:column; }
+.mnav li{ border-top:1px solid rgba(244,244,242,.16); }
+.mnav li:last-child{ border-bottom:1px solid rgba(244,244,242,.16); }
+.mnav a.big{ display:flex; align-items:baseline; gap:14px; padding:14px 0; font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:500; text-transform:uppercase; font-size:clamp(30px,9vw,56px); letter-spacing:-.02em; line-height:1; opacity:0; transform:translateY(18px); transition: opacity 400ms ease, transform 600ms var(--ease-out); transition-delay:calc(200ms + var(--i) * 55ms); }
+.mnav a.big small{ font-family:var(--punk); font-variation-settings:"wdth" 112; font-size:11px; letter-spacing:.08em; color:#9C9C98; font-weight:500; }
+html.menu-open .mnav a.big{ opacity:1; transform:none; }
+.mnav a.big:active{ opacity:.6; }
+.mnav .foot{ display:flex; flex-wrap:wrap; gap:12px 22px; opacity:0; transition: opacity 400ms ease 500ms; }
+html.menu-open .mnav .foot{ opacity:1; }
+@media (max-width: 1100px){ .menu-btn{ display:inline-flex; } }
+@media (prefers-reduced-motion: reduce){ .mnav, .mnav a.big{ transition:none !important; } }
+
+/* Language: two words and a sliding bar, set in the same label type as the rest of the site */
+.lang{ position:relative; display:inline-flex; align-items:center; padding-bottom:4px; }
+.lang button{ width:26px; text-align:center; color:var(--muted); transition: color 200ms ease; }
+.lang button[aria-pressed="true"]{ color:var(--ink); }
+.lang .slash{ width:10px; text-align:center; color:var(--line); }
+.lang i{ position:absolute; left:6px; bottom:0; width:14px; height:1.5px; background:var(--ink); transition: transform 260ms var(--ease-out); }
+.lang[data-lang="en"] i{ transform:translateX(36px); }
+@media (hover:hover) and (pointer:fine){ .lang button:hover{ color:var(--ink); } }
+
+/* ───────────── Buttons ───────────── */
+.btn{ display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 22px; border-radius:0; font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:600; font-size:12px; letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink); transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease; }
+.btn:active{ transform:scale(.97); }
+.btn.solid{ background:var(--ink); color:var(--bg); }
+.btn.ghost{ background:var(--bg); }   /* solid, so the dot grid never shows through */
+.btn .arr{ display:inline-block; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){
+  .btn.solid:hover .arr{ transform:translateY(3px); }
+}
+.btn .lbl{ display:grid; }
+.btn .lbl > span{ grid-area:1/1; transition: opacity 200ms ease, filter 200ms ease, transform 200ms var(--ease-out); }
+.btn .lbl .b{ opacity:0; filter:blur(3px); transform:translateY(4px); }
+.btn[data-done] .lbl .a{ opacity:0; filter:blur(3px); transform:translateY(-4px); }
+.btn[data-done] .lbl .b{ opacity:1; filter:none; transform:none; }
+
+/* ───────────── Reveals ───────────── */
+.fade-up{ opacity:0; transform:translateY(14px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay:var(--d,0ms); }
+.in .fade-up{ opacity:1; transform:none; }
+[data-rv]{ opacity:0; transform:translateY(16px); transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out); transition-delay:var(--d,0ms); }
+[data-rv].in{ opacity:1; transform:none; }
+.instant, .instant *{ transition:none !important; }
+
+
+.mo-folio{ position:fixed; right:var(--gutter); bottom:26px; z-index:30; pointer-events:none; mix-blend-mode:difference; color:#fff; }
+.mo-folio span{ display:inline-block; transition: opacity 160ms ease, filter 160ms ease; }
+.mo-folio span.out{ opacity:0; filter:blur(3px); }
+
+
+/* ───────────── Shared sections ───────────── */
+.s-sec{ padding:clamp(88px,15vh,170px) var(--gutter) 0; position:relative; }
+.s-head{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:24px 48px; align-items:end; margin-bottom:clamp(40px,7vh,80px); }
+.s-kicker{ display:block; margin-bottom:18px; }
+.s-title{ font-family:var(--punk); font-weight:300; font-variation-settings:"wdth" 125; text-transform:uppercase; letter-spacing:-.02em; font-size:clamp(36px,5vw,84px); line-height:.98; text-wrap:balance; }
+.s-title em, .s-mega em, .s-life h3 em{ font-style:normal; font-weight:700; }
+.s-lede{ font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); max-width:30em; text-wrap:pretty; }
+
+/* Contact + footer */
+.s-contact{ padding-bottom:40px; }
+.s-mega{ font-family:var(--punk); font-weight:300; font-variation-settings:"wdth" 125; text-transform:uppercase; font-size:min(8.4vw,140px); letter-spacing:-.03em; line-height:.95; }
+.s-contact .s-lede{ margin-top:28px; }
+.s-ch{ will-change:transform; } .s-ch:hover{ z-index:1; background:var(--bg); }
+.s-channels{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,1vw,16px); margin-top:48px; }
+.s-ch{ position:relative; display:flex; flex-direction:column; gap:28px; padding:20px; border:1px solid var(--line); text-align:left; overflow:hidden; transition: transform 160ms var(--ease-out), border-color 200ms ease; }
+.s-ch:active{ transform:scale(.98); }
+.s-ch{ gap:clamp(40px,6vh,64px); padding:22px; }
+.s-ch .top{ display:flex; justify-content:space-between; align-items:flex-start; }
+.s-ch .txt{ display:flex; flex-direction:column; gap:10px; }
+.s-ico-box{ width:52px; height:52px; display:grid; place-items:center; border:1px solid var(--line); transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 300ms var(--ease-out); }
+.s-ico{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; transition: transform 300ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){ .s-ch:hover .s-ico-box{ background:var(--ink); color:var(--bg); border-color:var(--ink); } .s-ch:hover .s-ico{ transform:scale(1.08); } }
+.s-ch b{ font-size:clamp(16px,1.3vw,20px); font-weight:500; letter-spacing:-.02em; word-break:break-word; }
+.s-ch .go{ transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){ .s-ch:hover{ border-color:var(--ink); } .s-ch:hover .go{ transform:translate(3px,-3px); } }
+.s-ch .act{ display:grid; }
+.s-ch .act > span{ grid-area:1/1; transition: opacity 200ms ease, filter 200ms ease, transform 200ms var(--ease-out); }
+.s-ch .act .b{ opacity:0; filter:blur(3px); transform:translateY(4px); }
+.s-ch[data-done] .act .a{ opacity:0; filter:blur(3px); transform:translateY(-4px); }
+.s-ch[data-done] .act .b{ opacity:1; filter:none; transform:none; }
+.s-foot{ padding:clamp(64px,10vh,120px) var(--gutter) 72px; }
+/* Contact closes the page in black; the footer continues the same band */
+.s-contact, .s-foot{ --bg:#0B0B0B; --ink:#F4F4F2; --muted:#9C9C98; --line:rgba(244,244,242,.16); background:var(--bg); color:var(--ink); }
+.s-contact{ margin-top:clamp(88px,15vh,170px); }
+.s-foot-row{ display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:12px 24px; border-top:1px solid var(--line); padding-top:18px; }
+.s-foot-row nav{ display:flex; flex-wrap:wrap; gap:20px; }
+
+
+/* Dot grid backdrop: fixed canvas behind the page; white sections are transparent so it shows, black bands cover it */
+.dots{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+#stage{ position:relative; z-index:1; }
+
+/* ───────────── Micro-interactions ─────────────
+   Hover only on real pointers. Everything moves with transform/opacity, under 400ms, strong ease-out. */
+@media (hover:hover) and (pointer:fine){
+  /* Brand: the square turns into a diamond */
+  .nav .brand i{ transition: transform 400ms var(--ease-out); }
+  .nav .brand:hover i{ transform:rotate(45deg) scale(.85); }
+
+  /* Buttons: the opposite colour sweeps up from the bottom edge */
+  .btn{ position:relative; isolation:isolate; overflow:hidden; }
+  .btn::before{ content:""; position:absolute; inset:0; z-index:-1; transform:scaleY(0); transform-origin:50% 100%; transition: transform 380ms var(--ease-out); }
+  .btn.solid::before{ background:var(--bg); }
+  .btn.ghost::before{ background:var(--ink); }
+  .btn:hover::before{ transform:scaleY(1); }
+  .btn.solid:hover{ color:var(--ink); }
+  .btn.ghost:hover{ color:var(--bg); }
+  .mo-go{ position:relative; isolation:isolate; overflow:hidden; }
+  .mo-go::before{ content:""; position:absolute; inset:0; z-index:-1; background:currentColor; transform:scaleY(0); transform-origin:50% 100%; transition: transform 380ms var(--ease-out); }
+  .mo-go:hover::before{ transform:scaleY(1); }
+  .mo-info.dark .mo-go:hover, .mo-info:not(.dark) .mo-go:hover{ background:none; }
+  .mo-info.dark .mo-go:hover{ color:#0B0B0B; border-color:#F4F4F2; }
+  .mo-info.dark .mo-go:hover::before{ background:#F4F4F2; }
+  .mo-info:not(.dark) .mo-go:hover{ color:#F4F4F2; border-color:#0B0B0B; }
+  .mo-info:not(.dark) .mo-go:hover::before{ background:#0B0B0B; }
+
+  /* Case cards: hovering either half wakes the whole row */
+  .mo-info .mo-key b{ display:inline-block; transition: transform 400ms var(--ease-out); transform-origin:0 100%; }
+  .mo-info:hover .mo-key b{ transform:scale(1.04); }
+  .mo-img{ cursor:none; }
+
+
+  /* Experience: the row lights up, the dates catch up with the title */
+  .s-job-row .yrs{ transition: color 200ms ease, transform 240ms var(--ease-out); }
+  .s-job-row:hover .yrs{ color:var(--ink); transform:translateX(4px); }
+  .s-job-row .s-logo img{ transition: opacity 200ms ease; }
+  .s-exp:hover .s-job-row:not(:hover) .s-logo img{ opacity:.35; }
+
+  /* Testimonial arrows nudge the way they point */
+  .s-arrow span{ display:inline-block; transition: transform 240ms var(--ease-out); }
+  .s-arrow[data-prev]:hover span{ transform:translateX(-3px); }
+  .s-arrow[data-next]:hover span{ transform:translateX(3px); }
+
+  /* Gallery: same focus trick as the videos, plus a slow push-in */
+  .s-tile{ transition: opacity 300ms ease; }
+  .s-gallery:hover .s-tile:not(:hover){ opacity:.4; }
+  .s-tile img{ transition: transform 900ms var(--ease-out); }
+  .s-tile:hover img{ transform:scale(1.05); }
+  .s-tile figcaption{ transition: transform 300ms var(--ease-out), color 200ms ease; }
+  .s-tile:hover figcaption{ transform:translateX(4px); color:var(--ink); }
+
+  /* Stats: numbers lean in */
+  .s-stats b{ transition: transform 400ms var(--ease-out); transform-origin:0 100%; }
+  .s-stats div:hover b{ transform:translateY(-4px); }
+
+  /* Footer links get the same underline as the nav */
+  .s-foot-row nav a{ position:relative; }
+  .s-foot-row nav a::after{ content:""; position:absolute; left:0; right:0; bottom:-3px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:right; transition: transform 240ms var(--ease-out); }
+  .s-foot-row nav a:hover::after{ transform:scaleX(1); transform-origin:left; }
+}
+
+/* Cursor label over the case covers: follows the pointer with a little lag */
+.cur{ position:fixed; left:0; top:0; z-index:60; pointer-events:none; display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; background:#0B0B0B; color:#F4F4F2; font-family:var(--punk); font-variation-settings:"wdth" 112; font-weight:600; font-size:11px; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; opacity:0; scale:.6; transition: opacity 200ms ease, scale 260ms var(--ease-out); }
+.cur.on{ opacity:1; scale:1; }
+.cur-a{ display:inline-block; transition: transform 300ms var(--ease-out); }
+.cur.on .cur-a{ transform:rotate(0deg); }
+@media (hover:none), (pointer:coarse), (prefers-reduced-motion: reduce){ .cur{ display:none; } .mo-img{ cursor:pointer; } }
+
+
+
+/* ───────────── Case page ───────────── */
+.c-progress{ position:fixed; left:0; right:0; top:0; height:2px; z-index:55; background:var(--ink); transform:scaleX(0); transform-origin:0 50%; pointer-events:none; }
+.c-wrap{ padding:0 var(--gutter); }
+
+/* Hero: the product name, set as large as the page allows, rises letter by letter */
+.c-hero{ padding:clamp(104px,16vh,150px) var(--gutter) 0; }
+.c-back{ display:inline-flex; align-items:center; gap:8px; }
+.c-back .arr{ display:inline-block; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){ .c-back:hover .arr{ transform:translateX(-4px); } }
+.c-hero-meta{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; margin:clamp(28px,5vh,48px) 0 14px; }
+.c-word{ font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; text-transform:uppercase; line-height:.8; letter-spacing:-.03em; white-space:nowrap; width:max-content; clip-path:inset(-20% -4% 0 -4%); padding-top:.04em; }
+.c-word .ltr{ display:inline-block; transform:translateY(105%); }
+.c-hero.show .c-word .ltr{ transform:none; transition: transform 1100ms var(--ease-out) var(--r,0ms); }
+.c-hero-grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:24px clamp(24px,4vw,72px); align-items:end; margin-top:clamp(36px,6vh,64px); padding-top:24px; border-top:1px solid var(--ink); }
+.c-h1{ font-family:var(--punk); font-weight:300; font-variation-settings:"wdth" 125; text-transform:uppercase; letter-spacing:-.02em; font-size:clamp(30px,3.6vw,60px); line-height:1; text-wrap:balance; }
+.c-h1 em, .c-h2 em{ font-style:normal; font-weight:700; }
+.c-lede{ font-size:clamp(16px,1.25vw,19px); line-height:1.55; color:var(--muted); text-wrap:pretty; }
+.c-meta{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:clamp(40px,7vh,72px); }
+.c-meta div{ border-top:1px solid var(--line); padding-top:12px; display:flex; flex-direction:column; gap:8px; }
+.c-meta dd{ font-size:15px; line-height:1.4; }
+.c-cover{ display:block; margin-top:clamp(40px,7vh,72px); aspect-ratio:16/8; overflow:hidden; background:#EFEFED; }
+.c-cover img{ width:100%; height:100%; object-fit:cover; }
+
+/* Numbers band */
+.c-band{ --bg:#0B0B0B; --ink:#F4F4F2; --muted:#9C9C98; --line:rgba(244,244,242,.16); background:var(--bg); color:var(--ink); margin-top:clamp(88px,15vh,170px); padding:clamp(72px,12vh,140px) var(--gutter); }
+.c-proof{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(28px,5vh,56px) clamp(16px,2vw,32px); margin-top:clamp(40px,7vh,72px); }
+.c-proof div{ border-top:1px solid var(--line); padding-top:18px; }
+.c-proof b{ display:block; font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; font-size:clamp(40px,4.4vw,76px); letter-spacing:-.03em; line-height:.9; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.c-proof span{ display:block; margin-top:14px; font-size:14px; line-height:1.45; color:var(--muted); max-width:24em; }
+
+/* Index of the six fronts */
+.c-index{ padding:clamp(88px,15vh,170px) var(--gutter) 0; }
+.c-idx{ margin-top:clamp(32px,5vh,56px); border-top:1px solid var(--ink); }
+.c-idx-row{ display:grid; grid-template-columns:56px minmax(0,3fr) minmax(0,6fr) minmax(0,2fr) 24px; gap:16px; align-items:baseline; padding:22px 0; border-bottom:1px solid var(--line); background:var(--bg); }
+.c-idx-row .nm{ font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:500; text-transform:uppercase; font-size:clamp(18px,1.6vw,26px); letter-spacing:-.01em; }
+.c-idx-row .ttl em{ font-style:normal; }
+.c-idx-row .ttl{ font-size:15px; line-height:1.4; color:var(--muted); }
+.c-idx-row b{ font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:700; font-size:clamp(18px,1.6vw,26px); text-align:right; white-space:nowrap; }
+.c-idx-row .go{ text-align:right; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){
+  .c-idx-row > *{ transition: opacity 200ms ease, transform 300ms var(--ease-out); }
+  .c-idx:hover .c-idx-row:not(:hover) > *{ opacity:.35; }
+  .c-idx-row:hover .nm{ transform:translateX(6px); }
+  .c-idx-row:hover .go{ transform:translateY(3px); }
+}
+
+/* Chapters: plain white so the screens read clean */
+.c-ch{ background:var(--bg); padding:clamp(96px,16vh,180px) var(--gutter) 0; scroll-margin-top:40px; }
+.c-ch-top{ display:flex; justify-content:space-between; gap:16px; padding-bottom:14px; border-bottom:1px solid var(--ink); }
+.c-ch-head{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:24px clamp(24px,4vw,72px); margin:clamp(28px,5vh,48px) 0 clamp(40px,7vh,72px); align-items:start; }
+.c-h2{ font-family:var(--punk); font-weight:300; font-variation-settings:"wdth" 125; text-transform:uppercase; letter-spacing:-.02em; font-size:clamp(30px,3.6vw,60px); line-height:1; text-wrap:balance; }
+.c-ch-side{ display:flex; flex-direction:column; gap:28px; padding-top:.4em; }
+.c-sig{ display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:end; border-top:1px solid var(--line); padding-top:18px; }
+.c-sig b{ font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; font-size:clamp(44px,4.6vw,76px); letter-spacing:-.03em; line-height:.85; white-space:nowrap; }
+.c-sig.word b{ font-size:clamp(26px,2.4vw,40px); }
+.c-sig span{ display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.4; }
+
+/* Before / after viewer: one large plate, a segmented switch and arrows */
+.cv{ outline:none; }
+.cv:focus-visible .cv-ph{ outline:2px solid var(--ink); outline-offset:4px; }
+.cv-stage{ display:grid; }
+.cv-slide{ grid-area:1/1; margin:0; opacity:0; visibility:hidden; transition: opacity 320ms ease, visibility 0s 320ms; }
+.cv-slide.on{ opacity:1; visibility:visible; transition: opacity 320ms ease; }
+.cv-ph{ aspect-ratio:16/9; background:#F2F2F0; border:1px solid var(--ink); display:grid; place-items:center; padding:clamp(12px,2.4vw,40px); overflow:hidden; }
+.cv-ph img{ max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; box-shadow:0 1px 2px rgba(0,0,0,.06), 0 12px 32px -12px rgba(0,0,0,.18); transform:scale(.985); transition: transform 600ms var(--ease-out); }
+.cv-slide.on .cv-ph img{ transform:none; }
+.cv-slide figcaption{ display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:8px 32px; padding-top:18px; }
+.cv-slide figcaption b{ font-family:var(--punk); font-variation-settings:"wdth" 125; font-weight:500; text-transform:uppercase; font-size:clamp(17px,1.4vw,22px); letter-spacing:-.01em; line-height:1.1; }
+.cv-slide figcaption span{ font-size:15px; line-height:1.5; color:var(--muted); max-width:40em; text-wrap:pretty; }
+.cv-slide figcaption strong{ color:var(--ink); font-weight:600; }
+.cv-bar{ display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+.cv-seg{ position:relative; display:inline-flex; border:1px solid var(--ink); }
+.cv-seg button{ position:relative; z-index:1; height:40px; padding:0 18px; display:inline-flex; align-items:center; gap:6px; transition: color 220ms ease; }
+.cv-seg button sup{ font-size:9px; opacity:.6; }
+.cv-seg button[aria-selected="true"]{ color:var(--bg); }
+.cv-seg i{ position:absolute; top:0; bottom:0; left:0; background:var(--ink); transition: transform 320ms var(--ease-out), width 320ms var(--ease-out); }
+.cv-seg.one{ border:0; height:40px; align-items:center; }
+.cv-nav{ display:flex; align-items:center; gap:8px; }
+.cv-count{ margin-right:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.cv-count b{ color:var(--ink); font-weight:600; }
+.cv-arrow{ width:44px; height:40px; border:1px solid var(--ink); display:grid; place-items:center; transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease; }
+.cv-arrow span{ display:inline-block; transition: transform 240ms var(--ease-out); }
+@media (hover:hover) and (pointer:fine){
+  .cv-arrow:hover{ background:var(--ink); color:var(--bg); }
+  .cv-arrow[data-prev]:hover span{ transform:translateX(-3px); }
+  .cv-arrow[data-next]:hover span{ transform:translateX(3px); }
+  .cv-seg button:not([aria-selected="true"]):hover{ color:var(--ink); }
+  .cv-ph{ cursor:grab; }
+}
+
+/* Notes and facts */
+.c-notes{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.4vw,20px); margin-top:clamp(48px,8vh,88px); }
+.c-notes.read{ grid-template-columns:minmax(0,1fr); max-width:52em; }
+.c-notes.seq{ margin-top:0; margin-bottom:clamp(40px,7vh,72px); }
+.c-note{ border:1px solid var(--ink); padding:clamp(20px,2.2vw,32px); display:flex; flex-direction:column; gap:16px; }
+.c-note.dark{ background:#0B0B0B; color:#F4F4F2; border-color:#0B0B0B; }
+.c-note.dark .mono{ color:#9C9C98; }
+.c-note p{ font-size:clamp(15px,1.1vw,17px); line-height:1.6; text-wrap:pretty; }
+.c-note strong, .c-facts strong, .c-lede strong{ font-weight:600; color:inherit; }
+.c-facts{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(16px,2vw,32px); margin-top:clamp(48px,8vh,88px); }
+.c-facts div{ border-top:1px solid var(--ink); padding-top:14px; display:flex; flex-direction:column; gap:12px; }
+.c-facts dd{ font-size:15px; line-height:1.55; text-wrap:pretty; }
+
+/* Front 06: the experiment's numbers */
+.c-pair{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.4vw,20px); }
+.c-pair div, .c-month div{ border-top:1px solid var(--ink); padding-top:16px; }
+.c-pair b{ display:block; font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; font-size:clamp(56px,8vw,140px); letter-spacing:-.04em; line-height:.85; }
+.c-pair span{ display:block; margin-top:12px; font-size:15px; }
+.c-month{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.4vw,20px); margin:clamp(32px,5vh,56px) 0 clamp(48px,8vh,88px); }
+.c-month b{ display:block; font-family:var(--punk); font-weight:500; font-variation-settings:"wdth" 125; font-size:clamp(28px,2.6vw,44px); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.c-month span{ display:block; margin-top:8px; font-size:14px; }
+
+
+/* Chapter v2: result first, then problem / decision, then the evidence */
+.c-ch-head{ grid-template-columns:minmax(0,7fr) minmax(0,4fr); align-items:end; }
+.c-h2{ font-size:clamp(30px,3.4vw,56px); }
+.c-res{ display:flex; flex-direction:column; gap:10px; }
+.c-res b{ font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; font-size:clamp(56px,6vw,104px); letter-spacing:-.04em; line-height:.85; white-space:nowrap; }
+.c-res.word b{ font-size:clamp(34px,3.4vw,56px); text-transform:uppercase; letter-spacing:-.02em; }
+.c-shots.contain .c-shot-ph img{ object-fit:contain; object-position:50% 50%; padding:clamp(8px,1.4vw,20px); }
+.c-cta{ margin-top:clamp(32px,5vh,48px); }
+.c-res p{ font-size:15px; line-height:1.5; max-width:26em; text-wrap:pretty; }
+.c-brief{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px clamp(24px,4vw,72px); }
+.c-brief div{ border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:14px; }
+.c-brief dd{ font-size:clamp(16px,1.2vw,18px); line-height:1.65; max-width:34em; text-wrap:pretty; }
+.c-shots{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.4vw,20px); margin-top:clamp(48px,8vh,88px); }
+.c-shots.one{ grid-template-columns:minmax(0,1fr); }
+.c-shot{ margin:0; display:flex; flex-direction:column; gap:12px; }
+.c-shot-ph{ display:block; width:100%; padding:0; border:1px solid var(--ink); background:#F2F2F0; overflow:hidden; aspect-ratio:16/10; }
+.c-shots.one .c-shot-ph{ aspect-ratio:auto; }
+.c-shot-ph img{ width:100%; height:100%; object-fit:cover; object-position:50% 0; transition: transform 700ms var(--ease-out); }
+.c-shots.one .c-shot-ph img{ height:auto; object-fit:contain; }
+.c-shot-cap{ font-size:14px; line-height:1.5; color:var(--muted); max-width:36em; }
+@media (hover:hover) and (pointer:fine){ .c-shot-ph{ cursor:none; } .c-shot-ph:hover img{ transform:scale(1.03); } }
+
+/* Lightbox */
+.c-lb{ position:fixed; inset:0; z-index:70; display:grid; place-items:center; padding:clamp(16px,4vw,64px); background:rgba(11,11,11,.94); opacity:0; visibility:hidden; transition: opacity 240ms ease, visibility 0s 240ms; cursor:zoom-out; }
+.c-lb.on{ opacity:1; visibility:visible; transition: opacity 240ms ease; }
+.c-lb img{ max-width:100%; max-height:100%; object-fit:contain; transform:scale(.97); transition: transform 300ms var(--ease-out); }
+.c-lb.on img{ transform:none; }
+.c-lb .mono{ position:absolute; top:20px; right:var(--gutter); color:#F4F4F2; }
+@media (max-width: 820px){ .c-brief, .c-shots{ grid-template-columns:1fr; } }
+
+/* Closing: what stayed, then the next case */
+.c-insight .s-mega{ max-width:14em; font-size:min(5.6vw,92px); }
+.c-insight-cols{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px clamp(24px,4vw,72px); margin-top:clamp(40px,7vh,72px); }
+.c-insight-cols p{ font-size:clamp(16px,1.2vw,18px); line-height:1.65; color:var(--muted); text-wrap:pretty; }
+.c-insight-cols p:last-child{ color:var(--ink); }
+.c-next{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:clamp(8px,1vw,14px); margin-top:clamp(48px,8vh,88px); color:var(--ink); }
+.c-next-img{ aspect-ratio:16/10; overflow:hidden; background:#1A1A1A; display:block; transition: transform 500ms var(--ease-out); }
+.c-next-img img{ width:100%; height:100%; object-fit:cover; }
+.c-next-info{ border:1px solid var(--line); padding:clamp(20px,2.2vw,32px); display:flex; flex-direction:column; justify-content:space-between; gap:24px; }
+.c-next-info h3{ font-family:var(--punk); font-weight:700; font-variation-settings:"wdth" 125; text-transform:uppercase; font-size:clamp(32px,3.6vw,60px); letter-spacing:-.03em; line-height:.9; margin-top:14px; }
+.c-next-info p{ margin-top:16px; font-size:16px; line-height:1.5; color:var(--muted); }
+.c-next-info .mo-go{ color:var(--ink); }
+@media (hover:hover) and (pointer:fine){ .c-next-img{ cursor:none; } .c-next-img:hover{ transform:scale(.99); } .c-next-info .mo-go:hover{ background:var(--ink); color:var(--bg); } .c-next-info .mo-go:hover .arr{ transform:translate(3px,-3px); } }
+.c-insight{ padding-bottom:clamp(88px,15vh,170px); }
+.c-insight + .s-contact{ margin-top:0; padding-top:0; }
+.c-insight + .s-contact > .s-kicker{ display:block; border-top:1px solid var(--line); padding-top:clamp(64px,10vh,120px); }
+
+/* ───────────── Responsive ───────────── */
+@media (max-width: 1100px){ .nav .links{ display:none; } }
+@media (max-width: 820px){
+  .mo-folio{ display:none; }
+  .c-hero-grid, .c-ch-head, .c-insight-cols, .c-next{ grid-template-columns:1fr; }
+  .s-head{ grid-template-columns:1fr; gap:16px; }
+  .s-title{ font-size:min(9.2vw,44px); }
+  html, body{ overflow-x:clip; }
+  .c-meta{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .c-proof{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .c-idx-row{ grid-template-columns:36px minmax(0,1fr); row-gap:6px; padding:18px 0; }
+  .c-idx-row b{ grid-column:2; text-align:left; font-size:15px; font-weight:500; color:var(--muted); }
+  .c-idx-row .ttl, .c-idx-row .go{ display:none; }
+  .cv-ph{ aspect-ratio:4/3; padding:10px; }
+  .cv-slide figcaption{ grid-template-columns:1fr; }
+  .cv-bar{ flex-wrap:wrap; }
+  .c-notes, .c-pair{ grid-template-columns:1fr; }
+  .c-facts{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .c-month{ grid-template-columns:1fr; }
+  .s-channels{ grid-template-columns:1fr; }
+  .s-title{ font-size:min(9.2vw,44px); }
+}
+@media (max-width: 520px){
+  .social .full{ display:none; } .social .short{ display:inline; } .nav .right{ gap:14px; }
+  .c-proof, .c-facts{ grid-template-columns:1fr; }
+  .cv-seg button{ padding:0 12px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .fade-up, [data-rv]{ transform:none; transition: opacity 300ms ease; }
+  .c-word .ltr{ transform:none !important; transition:none !important; }
+  .cv-slide, .cv-ph img{ transition:none !important; transform:none !important; }
+}
+
+</style>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"></head>
+<body>
+<div class="c-progress" aria-hidden="true"></div>
+<div id="stage">
+<header class="nav">
+  <a class="brand press" href="index.html">michel<i></i></a>
+  <nav class="links">
+    <a class="navlink" href="index.html#cases" data-en="Cases">Cases</a><a class="navlink" href="index.html#experiencia" data-en="Experience">Experiência</a><a class="navlink" href="index.html#depoimentos" data-en="Testimonials">Depoimentos</a><a class="navlink" href="index.html#sobre" data-en="About">Sobre</a><a class="navlink" href="#contato" data-scroll data-en="Contact">Contato</a>
+  </nav>
+  <div class="right">
+    <a class="social navlink" href="https://www.linkedin.com/in/stsangelo/" target="_blank" rel="noopener"><span class="full">LinkedIn</span><span class="short">In</span><span class="arr" aria-hidden="true">↗</span></a>
+    <a class="social navlink" href="https://www.behance.net/dangelomichel" target="_blank" rel="noopener"><span class="full">Behance</span><span class="short">Bē</span><span class="arr" aria-hidden="true">↗</span></a>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="lang mono" data-lang="pt" role="group" aria-label="Idioma / Language"><button data-l="pt" aria-pressed="true">PT</button><span class="slash" aria-hidden="true">/</span><button data-l="en" aria-pressed="false">EN</button><i aria-hidden="true"></i></div>
+    <button class="menu-btn mono" data-menu aria-expanded="false" aria-label="Menu"><span class="bars" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main>
+<header class="c-hero" id="top">
+  <a class="c-back mono press" href="index.html#cases"><span class="arr" aria-hidden="true">←</span><span data-en="All cases">Todos os cases</span></a>
+  <div class="c-hero-meta mono"><span data-en="Case 04 of 04 · Brand and product">Case 04 de 04 · Marca e produto</span><span class="muted">2026</span></div>
+  <div class="c-fit"><h1 class="c-word" data-fit aria-label="CONSYU"><span class="ltr" style="--r:0ms">C</span><span class="ltr" style="--r:55ms">O</span><span class="ltr" style="--r:110ms">N</span><span class="ltr" style="--r:165ms">S</span><span class="ltr" style="--r:220ms">Y</span><span class="ltr" style="--r:275ms">U</span></h1></div>
+  <div class="c-hero-grid">
+    <p class="c-h1 fade-up" data-en="Consignment with &lt;em&gt;the same balance on both sides.&lt;/em&gt;">Consignação com <em>o mesmo saldo para os dois lados.</em></p>
+    <p class="c-lede fade-up" style="--d:120ms" data-en="Makers who leave pieces in shops only get paid when they sell. Consyu took that account off paper and gave maker and shop the same balance. I took the product from a one-shop MVP to a platform with its own brand.">Quem cria peças e deixa em lojas só recebe quando elas vendem. O Consyu tirou essa conta do papel e deu ao criador e à loja o mesmo saldo. Levei o produto de um MVP para uma loja a uma plataforma com marca própria.</p>
+  </div>
+  <dl class="c-meta"><div class="fade-up" style="--d:200ms"><dt class="mono muted" data-en="Role">Papel</dt><dd data-en="Design lead, strategy and product direction">Design lead, estratégia e direção de produto</dd></div><div class="fade-up" style="--d:250ms"><dt class="mono muted" data-en="Scope">Escopo</dt><dd data-en="Brand, product, design system and verification">Marca, produto, design system e verificação</dd></div><div class="fade-up" style="--d:300ms"><dt class="mono muted" data-en="Delivery">Entrega</dt><dd data-en="178 screens · 47 component sets · PT/EN">178 telas · 47 conjuntos de componentes · PT/EN</dd></div><div class="fade-up" style="--d:350ms"><dt class="mono muted" data-en="Data">Dados</dt><dd data-en="Fictional: Barro Studio, Casa Aurora, dollar amounts">Fictícios: Barro Studio, Casa Aurora, valores em dólar</dd></div></dl>
+  <figure class="c-cover fade-up" style="--d:420ms;aspect-ratio:4/3"><img src="img/consyu-cover.jpg" alt="CONSYU"></figure>
+</header>
+
+<section class="c-band">
+  <span class="mono muted" data-en="In numbers">Em números</span>
+  <div class="c-proof"><div data-rv style="--d:0ms"><b>30 → 5 min</b><span data-en="to check stock in a shop, per the maker">para conferir o estoque numa loja, segundo o criador</span></div><div data-rv style="--d:60ms"><b>10</b><span data-en="new capabilities on top of the MVP">recursos novos sobre o MVP</span></div><div data-rv style="--d:120ms"><b>78/78</b><span data-en="account isolation checks">verificações de isolamento entre contas</span></div></div>
+</section>
+
+<section class="c-index">
+  <div class="s-head"><div><span class="s-kicker mono muted" data-en="Contents">Sumário</span><h2 class="s-title" data-rv data-en="From paper &lt;em&gt;to platform.&lt;/em&gt;">Do papel <em>à plataforma.</em></h2></div>
+  <p class="s-lede" data-rv style="--d:80ms" data-en="Six parts: the problem, the leap from the MVP, the visit, receipts, the brand and verification.">Seis partes: o problema, o salto do MVP, a visita, os recibos, a marca e a verificação.</p></div>
+  <nav class="c-idx"><a class="c-idx-row" href="#f1" data-scroll data-rv style="--d:0ms"><span class="mono muted">01</span><span class="nm" data-en="Problem">Problema</span><span class="ttl" data-en="Before the MVP, consignment &lt;em&gt;was done on paper.&lt;/em&gt;">Antes do MVP, a consignação <em>era feita no papel.</em></span><b>5 min</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f2" data-scroll data-rv style="--d:50ms"><span class="mono muted">02</span><span class="nm" data-en="From MVP to Consyu">Do MVP ao Consyu</span><span class="ttl" data-en="The MVP served one shop. Consyu serves &lt;em&gt;many accounts, isolated.&lt;/em&gt;">O MVP atendia uma loja. O Consyu atende <em>muitas contas, isoladas.</em></span><b>10</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f3" data-scroll data-rv style="--d:100ms"><span class="mono muted">03</span><span class="nm" data-en="Visit">Visita</span><span class="ttl" data-en="The visit became four steps because the count &lt;em&gt;happens standing, with a customer waiting.&lt;/em&gt;">A visita virou quatro passos porque a contagem <em>acontece em pé, com cliente esperando.</em></span><b>4</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f4" data-scroll data-rv style="--d:150ms"><span class="mono muted">04</span><span class="nm" data-en="Receipts">Recibos</span><span class="ttl" data-en="The shop sends proof and the maker confirms, &lt;em&gt;without leaving the app.&lt;/em&gt;">A loja manda o comprovante e o criador confirma, <em>sem sair do app.</em></span><b>3</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f5" data-scroll data-rv style="--d:200ms"><span class="mono muted">05</span><span class="nm" data-en="Brand">Marca</span><span class="ttl" data-en="The MVP carried one shop&#x27;s brand. The product got &lt;em&gt;its own name and logo.&lt;/em&gt;">O MVP usava a marca de uma loja. O produto ganhou <em>nome e logo próprios.</em></span><b>consign + you</b><span class="go" aria-hidden="true">↓</span></a><a class="c-idx-row" href="#f6" data-scroll data-rv style="--d:250ms"><span class="mono muted">06</span><span class="nm" data-en="Verification">Verificação</span><span class="ttl" data-en="Tested before &lt;em&gt;being shown.&lt;/em&gt;">Testado antes <em>de mostrar.</em></span><b>78/78</b><span class="go" aria-hidden="true">↓</span></a></nav>
+</section>
+
+<section class="c-ch" id="f1">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 01 / 06</span><span data-en="Problem">Problema</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Before the MVP, consignment &lt;em&gt;was done on paper.&lt;/em&gt;">Antes do MVP, a consignação <em>era feita no papel.</em></h2>
+<div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="MVP result · one shop">Resultado do MVP · uma loja</span></span><b>5 min</b><p data-en="to check stock in the shop, down from 30. Reported by the maker, not yet timed: measuring is the next step.">para conferir o estoque na loja, antes 30. Relato do criador, ainda não cronometrado: medir é o próximo passo.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="How it was">Como era</dt><dd data-en="The maker carried a printed list and counted whatever was missing as sold. Sales weren&#x27;t recorded on the spot, the amount came from the difference and each side kept its own count.">O criador levava uma lista impressa e contava o que faltava como vendido. A venda não era registrada na hora, o valor saía da diferença e cada lado guardava a própria conta.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="What became a decision">O que virou decisão</dt><dd data-en="The count arrives pre-filled and the maker only taps where the shelf differs. The shop sells through a phone link, with no account. Both sides see the same balance, and the home ranks shops by how much they owe and how long since the last visit.">A contagem chega preenchida e o criador só toca onde a prateleira difere. A loja vende por um link no celular, sem conta. Os dois lados veem o mesmo saldo, e a home ordena as lojas por quanto devem e há quanto tempo não são visitadas.</dd></div></dl>
+<div class="c-shots one contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Each pain, a decision">Cada dor, uma decisão</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/01.jpg" alt="Cada dor, uma decisão" loading="lazy"></button><p class="c-shot-cap" data-en="Shelf, counter, payout and schedule: from paper to product.">Prateleira, balcão, acerto e agenda: do papel ao produto.</p></figure></div>
+</section>
+<section class="c-ch" id="f2">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 02 / 06</span><span data-en="From MVP to Consyu">Do MVP ao Consyu</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP served one shop. Consyu serves &lt;em&gt;many accounts, isolated.&lt;/em&gt;">O MVP atendia uma loja. O Consyu atende <em>muitas contas, isoladas.</em></h2>
+<div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="New capabilities">Novos recursos</span></span><b>10</b><p data-en="capabilities on top of the MVP: multiple accounts, sign-up, 4-step visit, receipts, finance, history, restock, WhatsApp, alerts and archiving without losing history.">recursos sobre o MVP: contas múltiplas, cadastro, visita em 4 passos, recibo, finanças, histórico, reposição, WhatsApp, alerta e arquivar sem perder histórico.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="What stayed">O que ficou</dt><dd data-en="The MVP proved the numbers added up, and the database stayed: entries as a fixed record, balance calculated and never typed, reversal instead of delete, and a private link for the shop.">O MVP provou que a conta fechava, e o banco de dados ficou: lançamento como registro fixo, saldo calculado e nunca digitado, estorno em vez de apagar e link privado para a loja.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="What changed">O que mudou</dt><dd data-en="Interface, brand and account structure are new: each maker sees only their own data. Before that came a benchmark of 9 products on a 2×2 map, personas, journeys and hypotheses to validate.">Interface, marca e estrutura de contas são novas: cada criador vê só os próprios dados. Antes disso, um benchmark de 9 produtos num mapa 2×2, personas, jornadas e hipóteses para validar.</dd></div></dl>
+<div class="c-shots contain"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Before and after">Antes e depois</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/02.jpg" alt="Antes e depois" loading="lazy"></button><p class="c-shot-cap" data-en="One shop with a side menu; many accounts with their own brand.">Uma loja com menu lateral; muitas contas com marca própria.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Ten new capabilities">Dez recursos novos</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/03.jpg" alt="Dez recursos novos" loading="lazy"></button><p class="c-shot-cap" data-en="What comes before and after closing a shop&#x27;s account.">O que vem antes e depois de fechar a conta de uma loja.</p></figure></div>
+</section>
+<section class="c-ch" id="f3">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 03 / 06</span><span data-en="Visit">Visita</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The visit became four steps because the count &lt;em&gt;happens standing, with a customer waiting.&lt;/em&gt;">A visita virou quatro passos porque a contagem <em>acontece em pé, com cliente esperando.</em></h2>
+<div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="The decision">A decisão</span></span><b>4</b><p data-en="steps: count, sell, settle and close. One goal per screen, saved at every step.">passos: contar, vender, acertar e fechar. Um objetivo por tela, salvo a cada passo.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Two architectures">Duas arquiteturas</dt><dd data-en="I studied two options: an attention list with a guided visit or cards with an open visit. Guided won: the list order itself answers who owes and for how long, and it takes decisions off whoever is in the shop.">Estudei duas opções: lista de atenção com visita guiada ou cards com visita aberta. A guiada venceu: responde quem deve e há quanto tempo pela própria ordem da lista, e tira decisões de quem está na loja.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="The shop">A loja</dt><dd data-en="For someone who only wants to collect or restock, the partner page has shortcuts: record sale, settle, restock and WhatsApp. The shop records sales through a private link, with no account.">Para quem só quer cobrar ou repor, a página do parceiro tem atalhos: registrar venda, acertar, repor e WhatsApp. A loja registra vendas por um link privado, sem criar conta.</dd></div></dl>
+<div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Guided visit">Visita guiada</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/04.jpg" alt="Visita guiada" loading="lazy"></button><p class="c-shot-cap" data-en="Count, sell, settle and close, with a summary ready to send.">Contar, vender, acertar e fechar, com o resumo pronto para enviar.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Shop portal">Portal da loja</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/05.jpg" alt="Portal da loja" loading="lazy"></button><p class="c-shot-cap" data-en="The shop records a sale through a private link, no account.">A loja registra a venda por um link privado, sem conta.</p></figure></div>
+</section>
+<section class="c-ch" id="f4">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 04 / 06</span><span data-en="Receipts">Recibos</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The shop sends proof and the maker confirms, &lt;em&gt;without leaving the app.&lt;/em&gt;">A loja manda o comprovante e o criador confirma, <em>sem sair do app.</em></h2>
+<div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Receipt status">Status do recibo</span></span><b>3</b><p data-en="states that only move forward: sent, seen and confirmed. On confirmation, both sides&#x27; balance closes.">estados que só andam para frente: enviado, visto e confirmado. Ao confirmar, o saldo dos dois lados fecha.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Receipts">Recibos</dt><dd data-en="The shop photographs the receipt in the portal; the status advances on its own when the maker opens it, and a bell alerts on each new receipt.">A loja fotografa o comprovante no portal; o status avança sozinho quando o criador abre, e um alerta avisa a cada recibo novo.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Finance">Finanças</dt><dd data-en="Sold, passed on and received by period, with CSV export. Per-shop history is there to check discrepancies: corrections show up as reversals, never deleted.">Vendido, repassado e recebido por período, com exportação em CSV. O histórico por loja serve para checar divergências: o que foi corrigido aparece como estorno, nunca apagado.</dd></div></dl>
+<div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Receipts and finance">Recibos e finanças</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/06.jpg" alt="Recibos e finanças" loading="lazy"></button><p class="c-shot-cap" data-en="Sent, seen, confirmed; and the period&#x27;s finances.">Enviado, visto, confirmado; e o caixa do período.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Partner page">Página do parceiro</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/07.jpg" alt="Página do parceiro" loading="lazy"></button><p class="c-shot-cap" data-en="Four actions: sale, settle, restock and WhatsApp.">Quatro ações: venda, acerto, reposição e WhatsApp.</p></figure></div>
+</section>
+<section class="c-ch" id="f5">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 05 / 06</span><span data-en="Brand">Marca</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="The MVP carried one shop&#x27;s brand. The product got &lt;em&gt;its own name and logo.&lt;/em&gt;">O MVP usava a marca de uma loja. O produto ganhou <em>nome e logo próprios.</em></h2>
+<div class="c-res word" data-rv style="--d:100ms"><span class="mono muted"><span data-en="The name">O nome</span></span><b>consign + you</b><p data-en="Short, says what the product does and speaks to whoever uses it. The “yu” in a second colour always marks the you.">Curto, diz o que o produto faz e fala com quem usa. O “yu” em segunda cor marca sempre o você.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Identity">Identidade</dt><dd data-en="The c of consign and the y of you in a single symbol, one drawing that works from 1024 to 16px. Three colours: ink for numbers, a calm notebook paper, and orange for the one action on screen, far from the blue and green of money apps.">O c de consign e o y de you num símbolo só, um desenho que funciona de 1024 a 16px. Três cores: tinta para números, papel calmo de caderno de visita e laranja para a única ação da tela, longe do azul e verde dos apps de dinheiro.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="System">Sistema</dt><dd data-en="Tokens and components shared between Figma and code: 37 base colours, 33 usage colours and 13 text styles. Three motion curves, each with a named purpose.">Tokens e componentes compartilhados entre Figma e código: 37 cores base, 33 de uso e 13 estilos de texto. Três curvas de movimento, cada uma com um propósito nomeado.</dd></div></dl>
+<div class="c-shots"><figure class="c-shot" data-rv style="--d:0ms"><figcaption class="c-shot-tag mono"><span data-en="Name and logo">Nome e logo</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/08.jpg" alt="Nome e logo" loading="lazy"></button><p class="c-shot-cap" data-en="Consign + you: symbol, app icon and the three colours.">Consign + you: símbolo, ícone do app e as três cores.</p></figure><figure class="c-shot" data-rv style="--d:80ms"><figcaption class="c-shot-tag mono"><span data-en="Design system">Design system</span></figcaption><button class="c-shot-ph" data-zoom aria-label="Ampliar" data-cursor="Ampliar" data-cursor-en="Zoom" data-cursor-a="+"><img src="img/consyu/09.jpg" alt="Design system" loading="lazy"></button><p class="c-shot-cap" data-en="The same tokens and components in Figma and in code.">Tokens e componentes iguais no Figma e no código.</p></figure></div>
+</section>
+<section class="c-ch" id="f6">
+<div class="c-ch-top mono"><span><span data-en="Part">Parte</span> 06 / 06</span><span data-en="Verification">Verificação</span></div>
+<div class="c-ch-head"><h2 class="c-h2" data-rv data-en="Tested before &lt;em&gt;being shown.&lt;/em&gt;">Testado antes <em>de mostrar.</em></h2>
+<div class="c-res" data-rv style="--d:100ms"><span class="mono muted"><span data-en="Account isolation">Isolamento entre contas</span></span><b>78/78</b><p data-en="isolation checks passed: no maker sees another&#x27;s data.">verificações de isolamento passaram: nenhum criador vê dados de outro.</p></div></div>
+<dl class="c-brief"><div data-rv style="--d:0ms"><dt class="mono muted" data-en="Tests">Testes</dt><dd data-en="14 flows tested end to end, with suites for routes, login and database, in PT and EN, on phone and desktop.">14 fluxos testados de ponta a ponta, com suítes para rotas, login e banco de dados, em PT e EN, no celular e no desktop.</dd></div><div data-rv style="--d:80ms"><dt class="mono muted" data-en="Security review">Revisão de segurança</dt><dd data-en="The security review found 5 defects, and all were fixed before closing the case.">A revisão de segurança encontrou 5 defeitos, e todos foram corrigidos antes de fechar o case.</dd></div></dl>
+
+</section>
+
+<section class="s-sec c-band c-insight">
+  <span class="s-kicker mono muted" data-en="What I take from this case">O que levo desse case</span>
+  <h2 class="s-mega" data-rv data-en="From paper to a platform, &lt;em&gt;with the same balance.&lt;/em&gt;">Do papel a uma plataforma, <em>com o mesmo saldo.</em></h2>
+  <div class="c-insight-cols"><p data-rv style="--d:0ms" data-en="The best decision was to keep what the MVP already got right, fixed entries and a calculated balance, and change only what blocked growth: accounts, the visit and the brand.">A melhor decisão foi manter o que o MVP já acertava, os lançamentos fixos e o saldo calculado, e mudar só o que travava o crescimento: contas, visita e marca.</p><p data-rv style="--d:80ms" data-en="I used AI to support research, code and prototypes. Decisions and approvals are mine.">Usei IA como apoio em pesquisa, código e protótipos. Decisões e aprovações são minhas.</p><p data-rv style="--d:160ms" data-en="The data in this case is fictional, and the 5 minutes is the maker&#x27;s report, not a measurement. Timing the visit is the next step.">Os dados do case são fictícios, e os 5 minutos são relato do criador, não medição. Cronometrar a visita é o próximo passo.</p></div>
+  <div class="c-next">
+    <a class="c-next-img" href="case-stlflix.html" data-cursor="Abrir case" data-cursor-en="Open case" data-rv><img class="px" src="img/stlflix.jpg" alt="STLFLIX" loading="lazy"></a>
+    <div class="c-next-info" data-rv style="--d:80ms">
+      <div><span class="mono muted" data-en="Next case · 01">Próximo case · 01</span><h3>STLFLIX</h3><p data-en="Beyond the interface: over three years evolving STLFLIX.">Além da interface: mais de três anos evoluindo a STLFLIX.</p></div>
+      <a class="mo-go" href="case-stlflix.html"><span data-en="Open case">Abrir case</span> <span class="arr">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="s-sec s-contact" id="contato">
+  <span class="s-kicker mono muted" data-en="Contact">Contato</span>
+  <h2 class="s-mega" data-rv data-en="Let's <em>talk.</em>">Vamos <em>conversar.</em></h2>
+  <div class="s-channels" id="channels"></div>
+</section>
+<footer class="s-foot"><div class="s-foot-row"><span>Michel Angelo</span>
+  <nav class="mono"><a href="https://www.linkedin.com/in/stsangelo/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/dangelomichel" target="_blank" rel="noopener">Behance</a><a href="https://wa.me/5511970926936" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:stsangelodesign@gmail.com">Email</a></nav>
+  <span class="mono muted">© 2026 · Minas Gerais</span></div></footer>
+</main>
+<div class="c-lb" role="dialog" aria-modal="true" aria-label="Imagem ampliada"><img alt=""><span class="mono">Esc ✕</span></div>
+<div class="cur" aria-hidden="true"><span class="cur-t"></span><span class="cur-a">↗</span></div>
+</div>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const EMAIL = 'stsangelodesign@gmail.com';
+/* One line-icon set, 24px grid, 1.6 stroke: drawn to sit with the hairlines and wide caps */
+const ICON = {
+  mail:'<rect x="3" y="5.5" width="18" height="13"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',
+  wa:'<path d="M4.2 19.8l1.2-3.9A8.2 8.2 0 1 1 8.3 18.7z"/><path d="M9.2 8.2c-.4 2.9 2.6 6.4 5.9 6.6l1-1.5-1.9-1-.9.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.9-1-1.9z"/>',
+  in:'<rect x="3" y="3" width="18" height="18"/><path d="M8 10.5V17"/><circle cx="8" cy="7.6" r=".6" fill="currentColor"/><path d="M11.5 17v-6.5M11.5 13.2a2.7 2.7 0 0 1 5.4 0V17"/>',
+  be:'<path d="M3 6.5h4.6a2.4 2.4 0 0 1 0 4.8H3zM3 11.3h5.2a2.85 2.85 0 0 1 0 5.7H3z"/><path d="M14 13.6h6.6a3.3 3.3 0 1 0-1.1 2.6"/><path d="M14.6 8h5"/>',
+};
+const icon = (k) => `<svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+const CHANNELS = [
+  { k:'Email', ic:'mail', v:EMAIL, copy:true },
+  { k:'WhatsApp', ic:'wa', v:'+55 11 97092-6936', href:'https://wa.me/5511970926936' },
+  { k:'LinkedIn', ic:'in', v:'linkedin.com/in/stsangelo', href:'https://www.linkedin.com/in/stsangelo/' },
+  { k:'Behance', ic:'be', v:'behance.net/dangelomichel', href:'https://www.behance.net/dangelomichel' },
+];
+document.getElementById('channels').innerHTML = CHANNELS.map((ch,i) => ch.copy
+  ? `<button class="s-ch" data-copych data-rv style="--d:${i*60}ms"><span class="top"><span class="s-ico-box">${icon(ch.ic)}</span><span class="act mono"><span class="a" data-en="Copy">Copiar</span><span class="b" data-en="Copied ✓">Copiado ✓</span></span></span><span class="txt"><span class="mono muted">${ch.k}</span><b>${ch.v}</b></span></button>`
+  : `<a class="s-ch" href="${ch.href}" target="_blank" rel="noopener" data-rv style="--d:${i*60}ms"><span class="top"><span class="s-ico-box">${icon(ch.ic)}</span><span class="go">↗</span></span><span class="txt"><span class="mono muted">${ch.k}</span><b>${ch.v}</b></span></a>`).join('');
+
+/* ───────────── Language: PT is in the markup, EN rides along in data-en ───────────── */
+let lang = 'pt';
+function setLang(l){
+  lang = l; try{ localStorage.setItem('lang', l); }catch(e){}
+  document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el._pt === undefined) el._pt = el.innerHTML;
+    el.innerHTML = l === 'en' ? el.dataset.en : el._pt;
+  });
+  document.querySelectorAll('[data-cursor]').forEach(el => { el._c = el._c || el.dataset.cursor; el.dataset.cursor = l === 'en' ? el.dataset.cursorEn : el._c; });
+  const box = document.querySelector('.lang'); box.dataset.lang = l;
+  box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  document.querySelectorAll('[data-viewer]').forEach(v => v._sync && v._sync());
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.l === lang) return;
+  const box = b.closest('.lang'); box.dataset.lang = b.dataset.l;
+  setTimeout(() => setLang(b.dataset.l), 200);
+}));
+
+/* ───────────── Hero: the name rises letter by letter, then the rest follows ───────────── */
+const hero = document.querySelector('.c-hero'), word = hero.querySelector('[data-fit]');
+function fit(){ const p = word.parentElement; word.style.fontSize = '100px'; const w = word.scrollWidth; if (w) word.style.fontSize = (100 * p.clientWidth / w * .995) + 'px'; }
+document.fonts.ready.then(() => {
+  fit();
+  if (RM){ hero.classList.add('show','in'); return; }
+  requestAnimationFrame(() => { hero.classList.add('show'); setTimeout(() => hero.classList.add('in'), 650); });
+});
+addEventListener('resize', fit);
+
+/* Reveals */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin:'0px 0px -10% 0px' });
+document.querySelectorAll('[data-rv]').forEach(el => io.observe(el));
+
+/* ───────────── Before / after viewer ───────────── */
+document.querySelectorAll('[data-viewer]').forEach(v => {
+  const slides = [...v.querySelectorAll('.cv-slide')], seg = v.querySelector('.cv-seg'), tabs = seg ? [...seg.querySelectorAll('button')] : [];
+  const bar = seg && seg.querySelector('i'), count = v.querySelector('.cv-count');
+  let i = 0;
+  const sync = () => {
+    const g = slides[i].dataset.g, inG = slides.filter(s => s.dataset.g === g);
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.g === g));
+    const t = tabs.find(t => t.dataset.g === g);
+    if (bar && t){ bar.style.width = t.offsetWidth + 'px'; bar.style.transform = `translateX(${t.offsetLeft}px)`; }
+    if (count){ count.querySelector('b').textContent = String(inG.indexOf(slides[i]) + 1).padStart(2,'0'); count.querySelector('span').textContent = String(inG.length).padStart(2,'0'); }
+  };
+  const go = (n) => { i = (n + slides.length) % slides.length; sync(); };
+  v._sync = sync;
+  v.querySelector('[data-prev]')?.addEventListener('click', () => go(i - 1));
+  v.querySelector('[data-next]')?.addEventListener('click', () => go(i + 1));
+  tabs.forEach(t => t.addEventListener('click', () => go(slides.findIndex(s => s.dataset.g === t.dataset.g))));
+  v.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft'){ e.preventDefault(); go(i - 1); } });
+  // swipe / drag on the plate
+  let x0 = null;
+  v.querySelector('.cv-stage').addEventListener('pointerdown', e => { x0 = e.clientX; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40 && slides.length > 1) go(i + (dx < 0 ? 1 : -1)); });
+  requestAnimationFrame(sync);
+  addEventListener('resize', sync);
+});
+
+/* ───────────── Scroll-linked: progress bar, folio, parallax ───────────── */
+const prog = document.querySelector('.c-progress');
+const chs = [...document.querySelectorAll('.c-ch')], pxs = [...document.querySelectorAll('.px')];
+let sRafLinked = null;
+function linked(){
+  sRafLinked = null;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  if (!RM) pxs.forEach(img => {
+    const r = img.parentElement.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+    img.style.transform = `translate3d(0, ${(-p * r.height * .09).toFixed(1)}px, 0) scale(1.16)`;
+  });
+}
+addEventListener('scroll', () => { if (!sRafLinked) sRafLinked = requestAnimationFrame(linked); }, { passive:true });
+linked();
+
+/* Lightbox: screens open full size */
+const lb = document.querySelector('.c-lb'), lbImg = lb.querySelector('img');
+const closeLb = () => { lb.classList.remove('on'); document.querySelector('.cur')?.classList.remove('on'); };
+document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => { const im = b.querySelector('img'); lbImg.src = im.src; lbImg.alt = im.alt; lb.classList.add('on'); document.querySelector('.cur')?.classList.remove('on'); }));
+lb.addEventListener('click', closeLb);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+/* Copy email */
+const flash = (b) => { b.setAttribute('data-done',''); clearTimeout(b._t); b._t = setTimeout(() => b.removeAttribute('data-done'), 1600); };
+document.querySelectorAll('[data-copych]').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(EMAIL); } catch(e) {} flash(b); }));
+
+/* Cursor label + magnetic contact cards (pointer devices only) */
+if (FINE && !RM){
+  const cur = document.querySelector('.cur'), txt = cur.querySelector('.cur-t');
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, raf = null;
+  const loop = () => { cx += (x - cx) * 0.22; cy += (y - cy) * 0.22; cur.style.transform = `translate3d(${cx + 14}px, ${cy + 14}px, 0)`; raf = (Math.abs(x - cx) + Math.abs(y - cy) > .3) ? requestAnimationFrame(loop) : null; };
+  addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(loop); }, { passive:true });
+  document.querySelectorAll('[data-cursor]').forEach(el => {
+    el.addEventListener('pointerenter', (e) => { txt.textContent = el.dataset.cursor; cur.querySelector('.cur-a').textContent = el.dataset.cursorA || '↗'; cx = x = e.clientX; cy = y = e.clientY; loop(); cur.classList.add('on'); });
+    el.addEventListener('pointerleave', () => cur.classList.remove('on'));
+  });
+  document.querySelectorAll('.s-ch').forEach(card => {
+    const set = (x, y, s, ms) => { card.style.transition = `transform ${ms}ms var(--ease-out), border-color 200ms ease`; card.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`; };
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      set(dx * 10, dy * 8, 1.035, 220); card.querySelector('.s-ico-box').style.transform = `translate3d(${dx * 5}px, ${dy * 5}px, 0)`;
+    });
+    card.addEventListener('pointerleave', () => { set(0, 0, 1, 600); card.querySelector('.s-ico-box').style.transform = ''; });
+  });
+}
+
+/* ───────────── Smooth scroll ─────────────
+   Wheel input sets a target; the page eases toward it every frame (lerp), so scrolling glides and settles
+   instead of stepping. It still moves the real window scroll, so sticky, fixed and observers behave as usual.
+   Touch, keyboard and the scrollbar stay native; reduced motion turns it all off. */
+const SMOOTH = !RM && matchMedia('(hover:hover) and (pointer:fine)').matches;
+let sTarget = scrollY, sCurrent = scrollY, sRaf = null, sTween = null;
+const sMax = () => document.documentElement.scrollHeight - innerHeight;
+const clampY = (y) => Math.max(0, Math.min(sMax(), y));
+function sLoop(){
+  // frame-rate independent lerp: a lower factor = a longer, softer glide
+  const now = performance.now(), dt = Math.min(64, now - (sLoop.t || now - 16.7)); sLoop.t = now;
+  sCurrent += (sTarget - sCurrent) * (1 - Math.pow(1 - 0.055, dt / 16.7));
+  if (Math.abs(sTarget - sCurrent) < 0.3){ sCurrent = sTarget; scrollTo(0, sCurrent); sRaf = null; sLoop.t = 0; return; }
+  scrollTo(0, sCurrent); sRaf = requestAnimationFrame(sLoop);
+}
+if (SMOOTH){
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;                       // pinch-zoom
+    e.preventDefault();
+    if (sTween){ cancelAnimationFrame(sTween); sTween = null; }
+    if (!sRaf){ sTarget = sCurrent = scrollY; }
+    sTarget = clampY(sTarget + e.deltaY * (e.deltaMode === 1 ? 40 : 1) * 1.2);
+    if (!sRaf) sRaf = requestAnimationFrame(sLoop);
+  }, { passive:false });
+  addEventListener('scroll', () => { if (!sRaf && !sTween){ sTarget = sCurrent = scrollY; } }, { passive:true });
+}
+// In-page jumps ride the same engine as the wheel: a moving target (gentle ease-in-out) that the
+// lerp follows, so the start is soft, the cruise is calm and the landing has the wheel's long settle.
+function goTo(y){
+  y = clampY(y);
+  if (RM){ scrollTo(0, y); return; }
+  if (sTween) cancelAnimationFrame(sTween);
+  const from = SMOOTH && sRaf ? sCurrent : scrollY, dist = y - from;
+  const dur = Math.min(2600, Math.max(1200, Math.abs(dist) * 0.5)), t0 = performance.now();
+  const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2;   // sine in-out: no jolt at either end
+  if (SMOOTH && !sRaf){ sCurrent = scrollY; }
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / dur), v = from + dist * ease(t);
+    if (SMOOTH){ sTarget = v; if (!sRaf){ sLoop.t = 0; sRaf = requestAnimationFrame(sLoop); } }
+    else scrollTo(0, v);                                   // touch: drive the scroll directly
+    if (t < 1) sTween = requestAnimationFrame(step); else sTween = null;
+  };
+  sTween = requestAnimationFrame(step);
+}
+// a finger on the screen takes over from a running jump
+addEventListener('touchstart', () => { if (sTween){ cancelAnimationFrame(sTween); sTween = null; } }, { passive:true });
+
+/* ───────────── Nav tone + mobile menu (shared with the case pages) ───────────── */
+// The bar turns black while it sits over a black band
+const DARK = '.s-expr, .s-tst, .s-contact, .s-foot, .c-band';
+let toneRaf = null;
+function navTone(){
+  toneRaf = null;
+  const nav = document.querySelector('.nav'); if (!nav) return;
+  const y = nav.offsetHeight / 2;
+  const dark = [...document.querySelectorAll(DARK)].some(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
+  nav.classList.toggle('dark', dark);
+}
+addEventListener('scroll', () => { if (!toneRaf) toneRaf = requestAnimationFrame(navTone); }, { passive:true });
+addEventListener('resize', () => { if (!toneRaf) toneRaf = requestAnimationFrame(navTone); });
+
+// Menu sheet: built from the nav's own links each time it opens, so it follows the language
+const mnav = document.createElement('div'); mnav.className = 'mnav'; mnav.setAttribute('aria-hidden', 'true');
+document.body.appendChild(mnav);
+function setMenu(open){
+  const btn = document.querySelector('[data-menu]');
+  if (open){
+    const links = [...document.querySelectorAll('.nav .links a')];
+    const social = [...document.querySelectorAll('.nav .social')];
+    mnav.innerHTML = `<ol>${links.map((a, i) => `<li><a class="big" style="--i:${i}" href="${a.getAttribute('href')}"><small>${String(i + 1).padStart(2, '0')}</small>${a.textContent}</a></li>`).join('')}</ol>`
+      + `<div class="foot mono">${social.map(a => `<a href="${a.href}" target="_blank" rel="noopener">${a.querySelector('.full').textContent} ↗</a>`).join('')}<a href="mailto:stsangelodesign@gmail.com">Email ↗</a></div>`;
+  }
+  document.documentElement.classList.toggle('menu-open', open);
+  mnav.setAttribute('aria-hidden', String(!open));
+  if (btn) btn.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-menu]');
+  if (btn){ setMenu(!document.documentElement.classList.contains('menu-open')); return; }
+  const a = e.target.closest('.mnav a.big');
+  if (a){
+    const href = a.getAttribute('href');
+    setMenu(false);
+    if (href.startsWith('#')){ e.preventDefault(); const el = document.querySelector(href); if (el) setTimeout(() => goTo(el.getBoundingClientRect().top + scrollY - (href === '#contato' ? 0 : 0)), 380); }
+  }
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('menu-open')) setMenu(false); });
+
+
+/* In-page links glide */
+document.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('click', e => {
+  const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+  e.preventDefault(); goTo(el.getBoundingClientRect().top + scrollY - 40);
+}));
+
+if (localStorage.getItem('lang') === 'en') setLang('en');
+navTone();
+</script>
+</body>
+</html>
